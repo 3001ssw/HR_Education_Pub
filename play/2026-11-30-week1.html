@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>숫자 6~10</title>
+<title>놀이 1주차</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
@@ -129,6 +129,9 @@
   .grid2 > div { display: flex; flex-direction: column; align-items: center; gap: 1mm; border: 1px solid #e3e8ee; border-radius: 2mm; padding: 2mm; min-height: 0; }
   .grid2 svg { width: 100%; flex: 1; min-height: 0; }
   .bigsvg { width: 100%; flex: 1; min-height: 0; display: block; }
+
+  .day { display: inline-block; font-size: 11pt; font-weight: 700; background: var(--accent); color: #fff;
+         border-radius: 3mm; padding: 0.6mm 2.6mm; margin-right: 2.5mm; vertical-align: middle; position: relative; top: -1mm; }
 </style>
 </head>
 <body>
@@ -201,20 +204,100 @@ function guidePage(title, steps, order) {
 /* 간단한 난수 (인쇄할 때마다 같은 모양이 나오게 씨앗 고정) */
 function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
 
+/* ---------- 선 긋기 (SVG) ---------- */
+const W = 184, H = 25;          // mm 단위 viewBox
+const dash = 'stroke="#aab3bd" stroke-width="0.9" stroke-dasharray="2.2 1.8" fill="none" stroke-linecap="round"';
+const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#3bb273"/>`;
+function svg(inner) { return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`; }
+function series(n, fn) { let s = ''; const step = (W - 8) / n; for (let i = 0; i < n; i++) s += fn(6 + i * step + step / 2 - 5, i); return s; }
 
+{
 
-const nums = [
-  ['6', '여섯 — 위에서 내려와 아래에서 동그랗게'],
-  ['7', '일곱 — 옆으로 ─ → 비스듬히 아래로 ↙'],
-  ['8', '여덟 — S 모양으로 내려갔다가 다시 위로'],
-  ['9', '아홉 — 동그라미 ○ → 오른쪽에서 아래로 │'],
-  ['10', '열 — 1 쓰고, 옆에 동그라미 0'],
+/* 미로 만들기: 깊이 우선 탐색, 씨앗 고정 */
+function maze(cols, rows, seed, start, goal) {
+  const R = rng(seed), seen = new Set(), right = new Set(), down = new Set();
+  const stack = [[0, 0]]; seen.add('0,0');
+  while (stack.length) {
+    const [x, y] = stack[stack.length - 1];
+    const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [x + dx, y + dy])
+      .filter(([a, b]) => a >= 0 && b >= 0 && a < cols && b < rows && !seen.has(a + ',' + b));
+    if (!nb.length) { stack.pop(); continue; }
+    const [a, b] = nb[Math.floor(R() * nb.length)];
+    if (a !== x) right.add(Math.min(a, x) + ',' + y); else down.add(x + ',' + Math.min(b, y));
+    seen.add(a + ',' + b); stack.push([a, b]);
+  }
+  const c = 10, w = cols * c, h = rows * c, st = 'stroke="#334" stroke-width="1.1" stroke-linecap="round"';
+  let s = `<rect x="0" y="0" width="${w}" height="${h}" fill="#fff"/>`;
+  s += `<path d="M${c} 0 H${w} V${h} M${w - c} ${h} H0 V0" fill="none" ${st}/>`;   // 바깥 벽 (입구·출구 열림)
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    if (x < cols - 1 && !right.has(x + ',' + y)) s += `<path d="M${(x + 1) * c} ${y * c} V${(y + 1) * c}" ${st}/>`;
+    if (y < rows - 1 && !down.has(x + ',' + y)) s += `<path d="M${x * c} ${(y + 1) * c} H${(x + 1) * c}" ${st}/>`;
+  }
+  s += `<text x="${c / 2}" y="${c * 0.72}" font-size="${c * 0.62}" text-anchor="middle">${start}</text>`;
+  s += `<text x="${w - c / 2}" y="${h - c * 0.28}" font-size="${c * 0.62}" text-anchor="middle">${goal}</text>`;
+  return `<svg class="bigsvg" viewBox="-2 -2 ${w + 4} ${h + 4}" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
+}
+pages.push(page('① 미로 1', '🐰 토끼가 🥕 당근을 먹으러 가요. 길을 따라 선을 그어요', maze(6, 8, 7, '🐰', '🥕'), '손가락으로 먼저 길을 찾아 봐요'));
+pages.push(page('① 미로 2', '🐶 강아지가 🦴 뼈다귀를 찾아가요. 조금 더 어려워요!', maze(9, 12, 42, '🐶', '🦴'), '막히면 돌아 나와서 다른 길로 가 봐요'));
+
+}
+{
+
+function heartPts(n) { const p = []; for (let i = 0; i < n; i++) { const t = Math.PI + i * 2 * Math.PI / n;
+  p.push([50 + 2.6 * 16 * Math.sin(t) ** 3, 48 - 2.6 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]); } return p; }
+function starPts() { const p = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 19 : 44, t = -Math.PI / 2 + i * Math.PI / 5; p.push([50 + r * Math.cos(t), 54 + r * Math.sin(t)]); } return p; }
+const figs = [
+  ['별', '⭐', starPts()],
+  ['집', '🏠', [[20, 92], [20, 50], [50, 16], [80, 50], [80, 92]]],
+  ['하트', '❤️', [[50, 30], [62, 16], [80, 14], [92, 28], [90, 48], [72, 70], [50, 90], [28, 70], [10, 48], [8, 28], [20, 14], [38, 16]]],
+  ['물고기', '🐟', [[8, 50], [28, 28], [52, 22], [72, 38], [92, 22], [92, 78], [72, 62], [52, 78], [28, 72]]],
 ];
-pages.push(page('② 숫자 6~10', '분홍 칸을 손가락으로 따라 그린 다음, 소리 내어 세면서 써요',
-  `<div class="rows" style="--cell:29mm">${nums.map(([c, t]) => letterRow(c, t)).join('')}</div>`,
-  undefined, { cell: '29mm', rowgap: '7mm' }).replace(/<span>10<\/span>/g, '<span style="font-size:0.78em;letter-spacing:-0.06em">10</span>'));
+function dots(pts) {
+  const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+  return pts.map(([x, y], i) => { const d = Math.hypot(x - cx, y - cy) || 1, lx = x + (x - cx) / d * 6, ly = y + (y - cy) / d * 6 + 1.6;
+    return `<circle cx="${x}" cy="${y}" r="${i ? 1.4 : 2}" fill="${i ? '#334' : '#3bb273'}"/><text x="${lx}" y="${ly}" font-size="5" text-anchor="middle" fill="#334">${i + 1}</text>`; }).join('');
+}
+pages.push(page('② 점 잇기', '1부터 숫자 순서대로 이어요. 마지막 숫자에서 다시 1로 돌아가요',
+  `<div class="grid2">${figs.map(([n, e, p]) => `<div><svg viewBox="-4 4 108 100" preserveAspectRatio="xMidYMid meet">${dots(p)}</svg><div class="cap">무엇이 될까요? (${p.length}개)</div></div>`).join('')}</div>`,
+  '다 이으면 색칠도 해 봐요'));
 
-document.getElementById('book').innerHTML = pages.join('');
+}
+{
+
+const L = 'stroke="#333" stroke-width="1.3" fill="#fff" stroke-linejoin="round" stroke-linecap="round"';
+const pics = [
+  ['해님', '노란색·주황색으로 칠해요', `${Array.from({length: 8}, (_, i) => { const t = i * Math.PI / 4; return `<path d="M${50 + 30 * Math.cos(t)} ${50 + 30 * Math.sin(t)} L${50 + 44 * Math.cos(t)} ${50 + 44 * Math.sin(t)}" ${L}/>`; }).join('')}
+    <circle cx="50" cy="50" r="24" ${L}/><circle cx="42" cy="45" r="2.2" fill="#333"/><circle cx="58" cy="45" r="2.2" fill="#333"/><path d="M40 56 Q50 66 60 56" fill="none" stroke="#333" stroke-width="1.3"/>`],
+  ['사과', '빨간색으로 칠해요', `<path d="M50 32 C30 18 8 32 13 60 C18 86 38 96 50 88 C62 96 82 86 87 60 C92 32 70 18 50 32 Z" ${L}/>
+    <path d="M50 32 Q50 20 56 12" fill="none" stroke="#333" stroke-width="1.6"/><path d="M54 22 Q66 10 76 16 Q66 28 54 22 Z" ${L}/>`],
+  ['꽃', '좋아하는 색으로 칠해요', `<path d="M50 58 V96" ${L}/><path d="M50 82 Q34 70 26 80 Q38 92 50 82 Z" ${L}/>
+    ${Array.from({length: 6}, (_, i) => { const t = i * Math.PI / 3; return `<circle cx="${50 + 18 * Math.cos(t)}" cy="${38 + 18 * Math.sin(t)}" r="12" ${L}/>`; }).join('')}<circle cx="50" cy="38" r="10" ${L}/>`],
+  ['집', '지붕·문·창문을 다른 색으로', `<rect x="20" y="50" width="60" height="44" ${L}/><path d="M10 52 L50 16 L90 52 Z" ${L}/>
+    <rect x="42" y="68" width="16" height="26" ${L}/><rect x="26" y="58" width="12" height="12" ${L}/><rect x="62" y="58" width="12" height="12" ${L}/><circle cx="54" cy="82" r="1.3" fill="#333"/>`],
+];
+pages.push(page('③ 색칠하기', '선 밖으로 나가도 괜찮아요. 마음껏 칠해요',
+  `<div class="grid2">${pics.map(([n, t, s]) => `<div><svg viewBox="0 4 100 96" preserveAspectRatio="xMidYMid meet">${s}</svg><div class="cap"><b>${n}</b>${t}</div></div>`).join('')}</div>`,
+  '다 칠하면 배경에 그림을 더 그려도 좋아요'));
+
+}
+{
+
+const sets = [
+  ['🐶', '🐱🐶🐰🐶🐻🐭'], ['🍎', '🍎🍐🍒🍎🍓🍊'], ['🚗', '🚌🚗🚲🚕🚗🚒'], ['⭐', '🌙⭐🌞⭐🌈⭐'],
+  ['🐟', '🐠🐟🐳🐙🐟🦀'], ['🌸', '🌼🌸🌷🌸🌻🌹'], ['🎈', '🎈🎁🎀🎈🎂🎈'], ['🦋', '🐝🐞🦋🐛🦋🐜'],
+];
+const seg = s => s.match(/\p{Extended_Pictographic}/gu);
+pages.push(page('④ 같은 그림 찾기', '분홍 칸과 같은 그림을 모두 찾아 ○ 해요',
+  `<div class="rows">${sets.map(([t, o]) => `<div class="row"><div class="cells">${emoCell(t, 'model')}<div class="op">→</div>${seg(o).map(e => emoCell(e)).join('')}</div></div>`).join('')}</div>`,
+  '몇 개 찾았는지 세어 봐도 좋아요', { cell: '22mm', rowgap: '6mm' }));
+
+}
+const SHOW = [0, 1, 2, 3, 4];
+
+/* ---------- 이번 주 5장 (하루 1장) ---------- */
+const DAYS = ['월', '화', '수', '목', '금'];
+document.getElementById('book').innerHTML = SHOW.map((i, d) =>
+  pages[i].replace(/<h1>[①-⑳]?\s*/, `<h1><span class="day">${DAYS[d]}</span>`)).join('');
 
 /* 화면이 좁으면(휴대폰) 장 전체가 보이게 축소 — 인쇄에는 영향 없음 */
 function fit() {

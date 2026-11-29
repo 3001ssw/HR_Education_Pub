@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>한글 선 긋기</title>
+<title>한글 2주차</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
@@ -110,6 +110,9 @@
   .check th, .check td { border: 1px solid #b8c2cc; height: 10.5mm; padding: 0 2mm; }
   .check th { background: var(--soft); height: 8mm; }
   .check td.num { text-align: center; color: #556; width: 10mm; }
+
+  .day { display: inline-block; font-size: 11pt; font-weight: 700; background: var(--accent); color: #fff;
+         border-radius: 3mm; padding: 0.6mm 2.6mm; margin-right: 2.5mm; vertical-align: middle; position: relative; top: -1mm; }
 </style>
 </head>
 <body>
@@ -271,8 +274,18 @@ pages.push(page('⑦ 받침 있는 낱말 (도전!)', '아래에 받침이 붙�
     <div class="row"><div class="cells">${Array.from({length: 7}, () => cell('')).join('')}</div></div>
   </div>`, '엄마·아빠 이름도 같이 써 봐요', { cell: '23mm', rowgap: '5mm' }));
 
-const SHOW = [1];   // 이 파일에서 보여 줄 장
-document.getElementById('book').innerHTML = pages.filter((_, i) => SHOW.includes(i)).join('');
+
+/* 복습: 모음·자음 — 따라쓰기 1칸, 혼자 쓰기 4칸 */
+pages.push(page('모음 복습', '회색 글자 1개만 따라 쓰고, 나머지는 혼자 써요',
+  `<div class="rows">${vowels.map(([c, t]) => letterRow(c, t, 6, 1)).join('')}</div>`, undefined, { cell: '29mm', rowgap: '3.2mm' }));
+pages.push(page('자음 복습', '회색 글자 1개만 따라 쓰고, 나머지는 혼자 써요',
+  `<div class="rows">${consonants.map(([c, t]) => letterRow(c, t, 6, 1)).join('')}</div>`, undefined, { cell: '26mm', rowgap: '2.6mm' }));
+const SHOW = [6, 7, 8, 9, 10];
+
+/* ---------- 이번 주 5장 (하루 1장) ---------- */
+const DAYS = ['월', '화', '수', '목', '금'];
+document.getElementById('book').innerHTML = SHOW.map((i, d) =>
+  pages[i].replace(/<h1>[①-⑳]?\s*/, `<h1><span class="day">${DAYS[d]}</span>`)).join('');
 
 /* 화면이 좁으면(휴대폰) 장 전체가 보이게 축소 — 인쇄에는 영향 없음 */
 function fit() {

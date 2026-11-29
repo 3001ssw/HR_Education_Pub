@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>미로</title>
+<title>영어 2주차</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
@@ -129,6 +129,9 @@
   .grid2 > div { display: flex; flex-direction: column; align-items: center; gap: 1mm; border: 1px solid #e3e8ee; border-radius: 2mm; padding: 2mm; min-height: 0; }
   .grid2 svg { width: 100%; flex: 1; min-height: 0; }
   .bigsvg { width: 100%; flex: 1; min-height: 0; display: block; }
+
+  .day { display: inline-block; font-size: 11pt; font-weight: 700; background: var(--accent); color: #fff;
+         border-radius: 3mm; padding: 0.6mm 2.6mm; margin-right: 2.5mm; vertical-align: middle; position: relative; top: -1mm; }
 </style>
 </head>
 <body>
@@ -201,36 +204,59 @@ function guidePage(title, steps, order) {
 /* 간단한 난수 (인쇄할 때마다 같은 모양이 나오게 씨앗 고정) */
 function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
 
+/* ---------- 선 긋기 (SVG) ---------- */
+const W = 184, H = 25;          // mm 단위 viewBox
+const dash = 'stroke="#aab3bd" stroke-width="0.9" stroke-dasharray="2.2 1.8" fill="none" stroke-linecap="round"';
+const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#3bb273"/>`;
+function svg(inner) { return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`; }
+function series(n, fn) { let s = ''; const step = (W - 8) / n; for (let i = 0; i < n; i++) s += fn(6 + i * step + step / 2 - 5, i); return s; }
 
+{
+const ALPHA = [["A", "apple", "🍎"], ["B", "ball", "⚽"], ["C", "cat", "🐱"], ["D", "dog", "🐶"], ["E", "egg", "🥚"], ["F", "fish", "🐟"], ["G", "grape", "🍇"], ["H", "hat", "🎩"], ["I", "ice cream", "🍦"], ["J", "juice", "🧃"], ["K", "kite", "🪁"], ["L", "lion", "🦁"], ["M", "moon", "🌙"], ["N", "nose", "👃"], ["O", "orange", "🍊"], ["P", "pig", "🐷"], ["Q", "queen", "👸"], ["R", "rabbit", "🐰"], ["S", "sun", "☀️"], ["T", "tree", "🌳"], ["U", "umbrella", "☂️"], ["V", "violin", "🎻"], ["W", "whale", "🐋"], ["X", "fox", "🦊"], ["Y", "yo-yo", "🪀"], ["Z", "zebra", "🦓"]];
 
-/* 미로 만들기: 깊이 우선 탐색, 씨앗 고정 */
-function maze(cols, rows, seed, start, goal) {
-  const R = rng(seed), seen = new Set(), right = new Set(), down = new Set();
-  const stack = [[0, 0]]; seen.add('0,0');
-  while (stack.length) {
-    const [x, y] = stack[stack.length - 1];
-    const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [x + dx, y + dy])
-      .filter(([a, b]) => a >= 0 && b >= 0 && a < cols && b < rows && !seen.has(a + ',' + b));
-    if (!nb.length) { stack.pop(); continue; }
-    const [a, b] = nb[Math.floor(R() * nb.length)];
-    if (a !== x) right.add(Math.min(a, x) + ',' + y); else down.add(x + ',' + Math.min(b, y));
-    seen.add(a + ',' + b); stack.push([a, b]);
-  }
-  const c = 10, w = cols * c, h = rows * c, st = 'stroke="#334" stroke-width="1.1" stroke-linecap="round"';
-  let s = `<rect x="0" y="0" width="${w}" height="${h}" fill="#fff"/>`;
-  s += `<path d="M${c} 0 H${w} V${h} M${w - c} ${h} H0 V0" fill="none" ${st}/>`;   // 바깥 벽 (입구·출구 열림)
-  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-    if (x < cols - 1 && !right.has(x + ',' + y)) s += `<path d="M${(x + 1) * c} ${y * c} V${(y + 1) * c}" ${st}/>`;
-    if (y < rows - 1 && !down.has(x + ',' + y)) s += `<path d="M${x * c} ${(y + 1) * c} H${(x + 1) * c}" ${st}/>`;
-  }
-  s += `<text x="${c / 2}" y="${c * 0.72}" font-size="${c * 0.62}" text-anchor="middle">${start}</text>`;
-  s += `<text x="${w - c / 2}" y="${h - c * 0.28}" font-size="${c * 0.62}" text-anchor="middle">${goal}</text>`;
-  return `<svg class="bigsvg" viewBox="-2 -2 ${w + 4} ${h + 4}" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
+const tf = x => x;
+[[0, 7], [7, 14], [14, 20], [20, 26]].forEach(([a, b], i) => {
+  const part = ALPHA.slice(a, b);
+  pages.push(page(`① 알파벳 대문자 ${i + 1}`, `${tf(part[0][0])} ~ ${tf(part[part.length - 1][0])} — 글자 이름을 말하며 써요`,
+    `<div class="rows">${part.map(([L, w, e]) => letterRow(tf(L), `${e} ${w.replace(L.toLowerCase(), m => `<b style="font-size:inherit;margin:0">${m}</b>`)}`)).join('')}</div>`,
+    undefined, { cell: '26mm', rowgap: '2.6mm' }));
+});
+
 }
-pages.push(page('① 미로 1', '🐰 토끼가 🥕 당근을 먹으러 가요. 길을 따라 선을 그어요', maze(6, 8, 7, '🐰', '🥕'), '손가락으로 먼저 길을 찾아 봐요'));
-pages.push(page('① 미로 2', '🐶 강아지가 🦴 뼈다귀를 찾아가요. 조금 더 어려워요!', maze(9, 12, 42, '🐶', '🦴'), '막히면 돌아 나와서 다른 길로 가 봐요'));
+{
+const ALPHA = [["A", "apple", "🍎"], ["B", "ball", "⚽"], ["C", "cat", "🐱"], ["D", "dog", "🐶"], ["E", "egg", "🥚"], ["F", "fish", "🐟"], ["G", "grape", "🍇"], ["H", "hat", "🎩"], ["I", "ice cream", "🍦"], ["J", "juice", "🧃"], ["K", "kite", "🪁"], ["L", "lion", "🦁"], ["M", "moon", "🌙"], ["N", "nose", "👃"], ["O", "orange", "🍊"], ["P", "pig", "🐷"], ["Q", "queen", "👸"], ["R", "rabbit", "🐰"], ["S", "sun", "☀️"], ["T", "tree", "🌳"], ["U", "umbrella", "☂️"], ["V", "violin", "🎻"], ["W", "whale", "🐋"], ["X", "fox", "🦊"], ["Y", "yo-yo", "🪀"], ["Z", "zebra", "🦓"]];
 
-document.getElementById('book').innerHTML = pages.join('');
+const tf = x => x.toLowerCase();
+[[0, 7], [7, 14], [14, 20], [20, 26]].forEach(([a, b], i) => {
+  const part = ALPHA.slice(a, b);
+  pages.push(page(`② 알파벳 소문자 ${i + 1}`, `${tf(part[0][0])} ~ ${tf(part[part.length - 1][0])} — 글자 이름을 말하며 써요`,
+    `<div class="rows">${part.map(([L, w, e]) => letterRow(tf(L), `${e} ${w.replace(L.toLowerCase(), m => `<b style="font-size:inherit;margin:0">${m}</b>`)}`)).join('')}</div>`,
+    undefined, { cell: '26mm', rowgap: '2.6mm' }));
+});
+
+}
+{
+
+const words = [['cat', '🐱'], ['dog', '🐶'], ['sun', '☀️'], ['pig', '🐷'], ['hat', '🎩'], ['cup', '☕'], ['bus', '🚌'], ['egg', '🥚']];
+pages.push(page('③ 쉬운 단어', '세 글자 단어예요. 읽어 주면서 따라 써요',
+  `<div class="rows">${words.map(([w, e]) => wordRow(w, e)).join('')}</div>`,
+  '다 쓰면 단어 옆에 그림도 그려 봐요', { cell: '23mm', rowgap: '5.5mm' }));
+
+}
+{ /* 대문자 A~Z 복습 */
+  const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  const all = [...L.map(c => cell(c, 'trace')), ...Array.from({length: 4}, () => cell(''))];
+  const rows = []; for (let i = 0; i < all.length; i += 6) rows.push(`<div class="row"><div class="cells">${all.slice(i, i + 6).join('')}</div></div>`);
+  pages.push(page('대문자 A~Z 복습', 'ABC 노래를 부르며 순서대로 따라 써요. 빈칸에는 좋아하는 글자를!',
+    `<div class="rows">${rows.join('')}</div>`, undefined, { cell: '28mm', rowgap: '8mm' }));
+}
+
+const SHOW = [4, 5, 6, 7, 8];
+
+/* ---------- 이번 주 5장 (하루 1장) ---------- */
+const DAYS = ['월', '화', '수', '목', '금'];
+document.getElementById('book').innerHTML = SHOW.map((i, d) =>
+  pages[i].replace(/<h1>[①-⑳]?\s*/, `<h1><span class="day">${DAYS[d]}</span>`)).join('');
 
 /* 화면이 좁으면(휴대폰) 장 전체가 보이게 축소 — 인쇄에는 영향 없음 */
 function fit() {

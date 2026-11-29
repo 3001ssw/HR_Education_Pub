@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>같은 그림 찾기</title>
+<title>수학 1주차</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
@@ -129,6 +129,9 @@
   .grid2 > div { display: flex; flex-direction: column; align-items: center; gap: 1mm; border: 1px solid #e3e8ee; border-radius: 2mm; padding: 2mm; min-height: 0; }
   .grid2 svg { width: 100%; flex: 1; min-height: 0; }
   .bigsvg { width: 100%; flex: 1; min-height: 0; display: block; }
+
+  .day { display: inline-block; font-size: 11pt; font-weight: 700; background: var(--accent); color: #fff;
+         border-radius: 3mm; padding: 0.6mm 2.6mm; margin-right: 2.5mm; vertical-align: middle; position: relative; top: -1mm; }
 </style>
 </head>
 <body>
@@ -201,18 +204,126 @@ function guidePage(title, steps, order) {
 /* 간단한 난수 (인쇄할 때마다 같은 모양이 나오게 씨앗 고정) */
 function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
 
+/* ---------- 선 긋기 (SVG) ---------- */
+const W = 184, H = 25;          // mm 단위 viewBox
+const dash = 'stroke="#aab3bd" stroke-width="0.9" stroke-dasharray="2.2 1.8" fill="none" stroke-linecap="round"';
+const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#3bb273"/>`;
+function svg(inner) { return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`; }
+function series(n, fn) { let s = ''; const step = (W - 8) / n; for (let i = 0; i < n; i++) s += fn(6 + i * step + step / 2 - 5, i); return s; }
 
+{
 
-const sets = [
-  ['🐶', '🐱🐶🐰🐶🐻🐭'], ['🍎', '🍎🍐🍒🍎🍓🍊'], ['🚗', '🚌🚗🚲🚕🚗🚒'], ['⭐', '🌙⭐🌞⭐🌈⭐'],
-  ['🐟', '🐠🐟🐳🐙🐟🦀'], ['🌸', '🌼🌸🌷🌸🌻🌹'], ['🎈', '🎈🎁🎀🎈🎂🎈'], ['🦋', '🐝🐞🦋🐛🦋🐜'],
+const nums = [
+  ['1', '하나 ● — 위에서 아래로 쭉'],
+  ['2', '둘 ●● — 위에서 둥글게 → 아래에서 옆으로 ─'],
+  ['3', '셋 ●●● — 둥글게 한 번, 또 둥글게 한 번'],
+  ['4', '넷 ●●●● — 비스듬히 ↙ → 옆으로 ─ → 위에서 아래로 │'],
+  ['5', '다섯 ●●●●● — 아래로 │ → 배를 둥글게 → 위에 모자 ─'],
+];
+pages.push(page('① 숫자 1~5', '분홍 칸을 손가락으로 따라 그린 다음, 소리 내어 세면서 써요',
+  `<div class="rows">${nums.map(([c, t]) => letterRow(c, t)).join('')}</div>`, undefined, { cell: '29mm', rowgap: '7mm' }));
+
+}
+{
+
+const nums = [
+  ['6', '여섯 — 위에서 내려와 아래에서 동그랗게'],
+  ['7', '일곱 — 옆으로 ─ → 비스듬히 아래로 ↙'],
+  ['8', '여덟 — S 모양으로 내려갔다가 다시 위로'],
+  ['9', '아홉 — 동그라미 ○ → 오른쪽에서 아래로 │'],
+  ['10', '열 — 1 쓰고, 옆에 동그라미 0'],
+];
+pages.push(page('② 숫자 6~10', '분홍 칸을 손가락으로 따라 그린 다음, 소리 내어 세면서 써요',
+  `<div class="rows" style="--cell:29mm">${nums.map(([c, t]) => letterRow(c, t)).join('')}</div>`,
+  undefined, { cell: '29mm', rowgap: '7mm' }).replace(/<span>10<\/span>/g, '<span style="font-size:0.78em;letter-spacing:-0.06em">10</span>'));
+
+}
+{
+
+const items = [['🍎', 3], ['🐟', 5], ['⭐', 2], ['🚗', 4], ['🌸', 6], ['🐥', 1], ['🎈', 7], ['🍓', 8]];
+const countRow = ([e, n]) => `<div class="row"><div class="cells">
+  <div class="box" style="width:140mm">${e.repeat(n).match(/./gu).join(' ')}</div><div class="op">→</div>${cell('')}</div></div>`;
+pages.push(page('③ 수 세기 1', '그림을 하나씩 짚으며 세고, 오른쪽 칸에 숫자를 써요',
+  `<div class="rows">${items.map(countRow).join('')}</div>`, undefined, { cell: '24mm', rowgap: '5mm' }));
+
+const draw = [[2, '동그라미 ○'], [4, '세모 △'], [3, '하트 ♡'], [5, '별 ☆'], [1, '네모 □'], [6, '동그라미 ○']];
+pages.push(page('③ 수 세기 2', '숫자만큼 그려요',
+  `<div class="rows">${draw.map(([n, s]) => `<div class="row"><div class="cap"><b>${n}</b>${s}를 ${n}개 그려요</div>
+    <div class="cells">${cell(String(n), 'model')}<div class="op">→</div><div class="box" style="width:140mm"></div></div></div>`).join('')}</div>`,
+  undefined, { cell: '27mm', rowgap: '5mm' }));
+
+}
+{
+
+const S = 18;  // 모양 하나 크기(mm)
+const shapes = [
+  ['동그라미', '둥글게 한 바퀴', (x, y, a) => `<circle cx="${x}" cy="${y}" r="${S / 2}" ${a}/>`],
+  ['세모', '뾰족한 곳이 3개', (x, y, a) => `<path d="M${x} ${y - S / 2} L${x + S / 2} ${y + S / 2} L${x - S / 2} ${y + S / 2} Z" ${a}/>`],
+  ['네모', '반듯한 모서리가 4개', (x, y, a) => `<rect x="${x - S / 2}" y="${y - S / 2}" width="${S}" height="${S}" ${a}/>`],
+  ['별', '뾰족뾰족 5개', (x, y, a) => { let d = ''; for (let i = 0; i < 10; i++) { const r = i % 2 ? S * 0.22 : S * 0.55, t = -Math.PI / 2 + i * Math.PI / 5; d += (i ? 'L' : 'M') + (x + r * Math.cos(t)).toFixed(1) + ' ' + (y + 1.5 + r * Math.sin(t)).toFixed(1); } return `<path d="${d}Z" ${a}/>`; }],
+  ['하트', '사랑해요', (x, y, a) => `<path d="M${x} ${y + S / 2} C${x - S * 0.7} ${y} ${x - S / 2} ${y - S / 2} ${x} ${y - S * 0.2} C${x + S / 2} ${y - S / 2} ${x + S * 0.7} ${y} ${x} ${y + S / 2} Z" ${a}/>`],
+];
+const solid = 'stroke="#e8618c" stroke-width="1" fill="#fdf3f6"';
+pages.push(page('④ 모양 따라 그리기', '분홍 모양을 보고, 점선을 따라 그려요',
+  `<div class="lines">${shapes.map(([n, t, f]) => `<div><div class="cap"><b>${n}</b>${t}</div>
+    <svg viewBox="0 0 184 24" style="width:100%;height:26mm">${f(14, 12, solid)}${[44, 72, 100, 128, 156].map((x, i) => f(x, 12, i < 3 ? dash : 'stroke="#c9d2dc" stroke-width="0.6" stroke-dasharray="0.6 2.4" fill="none"')).join('')}</svg></div>`).join('')}
+    <div class="note">오른쪽 2개는 아주 연해요. 거의 혼자 그려 봐요!</div></div>`));
+
+}
+{
+
+const rows = [
+  ['🍎🍌🍎🍌🍎', '🍌🍇'],
+  ['🐶🐱🐶🐱🐶', '🐭🐱'],
+  ['⭐⭐🌙⭐⭐', '🌙🌞'],
+  ['🔴🔵🔴🔵🔴', '🔵🟢'],
+  ['🚗🚌🚌🚗🚌', '🚗🚌'],
+  ['🍓🍓🍋🍓🍓', '🍋🍉'],
+  ['🌸🌼🌷🌸🌼', '🌸🌷'],
+  ['🐟🐟🐢🐟🐟', '🐟🐢'],
 ];
 const seg = s => s.match(/\p{Extended_Pictographic}/gu);
-pages.push(page('④ 같은 그림 찾기', '분홍 칸과 같은 그림을 모두 찾아 ○ 해요',
-  `<div class="rows">${sets.map(([t, o]) => `<div class="row"><div class="cells">${emoCell(t, 'model')}<div class="op">→</div>${seg(o).map(e => emoCell(e)).join('')}</div></div>`).join('')}</div>`,
-  '몇 개 찾았는지 세어 봐도 좋아요', { cell: '22mm', rowgap: '6mm' }));
+pages.push(page('⑤ 규칙 찾기', '? 칸에 올 그림을 오른쪽에서 골라 ○ 해요. ? 칸에 그려도 좋아요',
+  `<div class="rows">${rows.map(([q, c]) => `<div class="row"><div class="cells">
+    ${seg(q).map(e => emoCell(e)).join('')}<div class="cell emo" style="border-color:#e8618c"><span style="color:#e8618c">?</span></div>
+    <div class="op"></div>${seg(c).map(e => emoCell(e, 'choice')).join('')}</div></div>`).join('')}</div>`,
+  undefined, { cell: '21mm', rowgap: '6mm' }));
 
-document.getElementById('book').innerHTML = pages.join('');
+}
+{
+
+const sums = [['🍎', 1, 1], ['🐥', 2, 1], ['⭐', 1, 3], ['🍓', 2, 2], ['🐟', 3, 2], ['🎈', 4, 1], ['🌸', 2, 3]];
+const grp = (e, n) => `<div class="box" style="width:52mm">${e.repeat(n).match(/\p{Extended_Pictographic}/gu).join(' ')}<span class="n">${n}</span></div>`;
+pages.push(page('⑥ 더하기', '두 쪽을 모두 세어 몇 개인지 써요',
+  `<div class="rows">${sums.map(([e, a, b]) => `<div class="row"><div class="cells">
+    ${grp(e, a)}<div class="op">+</div>${grp(e, b)}<div class="op">=</div>${cell('')}</div></div>`).join('')}</div>`,
+  '손가락이나 블록으로 직접 세어 봐도 좋아요', { cell: '26mm', rowgap: '6mm' }));
+
+}
+{ /* 복습: 숫자 1~5, 6~10 — 따라쓰기 1칸, 혼자 쓰기 4칸 */
+  const a = [['1', '하나 ●'], ['2', '둘 ●●'], ['3', '셋 ●●●'], ['4', '넷 ●●●●'], ['5', '다섯 ●●●●●']];
+  const b = [['6', '여섯'], ['7', '일곱'], ['8', '여덟'], ['9', '아홉'], ['10', '열']];
+  pages.push(page('숫자 1~5 복습', '회색 글자 1개만 따라 쓰고, 나머지는 혼자 써요',
+    `<div class="rows">${a.map(([c, t]) => letterRow(c, t, 6, 1)).join('')}</div>`, undefined, { cell: '29mm', rowgap: '7mm' }));
+  pages.push(page('숫자 6~10 복습', '회색 글자 1개만 따라 쓰고, 나머지는 혼자 써요',
+    `<div class="rows">${b.map(([c, t]) => letterRow(c, t, 6, 1)).join('')}</div>`, undefined, { cell: '29mm', rowgap: '7mm' })
+    .replace(/<span>10<\/span>/g, '<span style="font-size:0.78em;letter-spacing:-0.06em">10</span>'));
+}
+{ /* 더하기 2 */
+  const sums = [['🍌', 1, 2], ['🐶', 3, 1], ['🍪', 2, 2], ['🌟', 1, 4], ['🚗', 3, 2], ['🍒', 2, 3], ['🐸', 4, 1]];
+  const grp = (e, n) => `<div class="box" style="width:52mm">${e.repeat(n).match(/\p{Extended_Pictographic}/gu).join(' ')}<span class="n">${n}</span></div>`;
+  pages.push(page('더하기 2', '두 쪽을 모두 세어 몇 개인지 써요',
+    `<div class="rows">${sums.map(([e, a, b]) => `<div class="row"><div class="cells">
+      ${grp(e, a)}<div class="op">+</div>${grp(e, b)}<div class="op">=</div>${cell('')}</div></div>`).join('')}</div>`,
+    '손가락이나 블록으로 직접 세어 봐도 좋아요', { cell: '26mm', rowgap: '6mm' }));
+}
+
+const SHOW = [0, 1, 2, 3, 4];
+
+/* ---------- 이번 주 5장 (하루 1장) ---------- */
+const DAYS = ['월', '화', '수', '목', '금'];
+document.getElementById('book').innerHTML = SHOW.map((i, d) =>
+  pages[i].replace(/<h1>[①-⑳]?\s*/, `<h1><span class="day">${DAYS[d]}</span>`)).join('');
 
 /* 화면이 좁으면(휴대폰) 장 전체가 보이게 축소 — 인쇄에는 영향 없음 */
 function fit() {
