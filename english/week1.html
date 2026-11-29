@@ -132,6 +132,22 @@
 
   .day { display: inline-block; font-size: 11pt; font-weight: 700; background: var(--accent); color: #fff;
          border-radius: 3mm; padding: 0.6mm 2.6mm; margin-right: 2.5mm; vertical-align: middle; position: relative; top: -1mm; }
+  .cell.cut { border: 1.6px dashed #6b7785; border-radius: 0; }
+  .cell.paste { background: #f3f6f9; border-color: #c9d2dc; }
+  .cell.paste span { color: #b7c0ca; font-size: 11pt; }
+  .circ { width: 15mm; height: 15mm; border: 1.5px solid #8fa3b8; border-radius: 50%; flex: none; }
+  .wlabel { width: 42mm; font-size: 18pt; font-weight: 700; text-align: center; flex: none; letter-spacing: 1mm; }
+  .steps { font-size: 11pt; color: #334; line-height: 1.7; margin: 0 0 3mm; padding-left: 6mm; }
+  .sect { font-size: 12pt; font-weight: 700; color: var(--accent); margin: 3mm 0 2mm; }
+  .pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+  .pick > div { border: 1.3px dashed #c9d2dc; border-radius: 2mm; text-align: center; padding: 2mm 0; font-size: 26pt; line-height: 1.2; }
+  .pick small { display: block; font-size: 11pt; color: #445; font-weight: 700; }
+  .twin { display: flex; justify-content: space-around; }
+  .pairbox { display: flex; justify-content: space-between; padding: 2mm 6mm; font-size: 24pt; line-height: 1.35; }
+  .pairbox .col { display: flex; flex-direction: column; }
+  .pairbox .col span::after { content: ' •'; color: #334; }
+  .pairbox .col.r span::after { content: ''; } .pairbox .col.r span::before { content: '• '; color: #334; }
+  .ox { font-size: 11pt; color: #445; text-align: center; }
 </style>
 </head>
 <body>
@@ -204,6 +220,21 @@ function guidePage(title, steps, order) {
 /* 간단한 난수 (인쇄할 때마다 같은 모양이 나오게 씨앗 고정) */
 function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
 
+const cut = (t = '') => `<div class="cell cut"><span>${t}</span></div>`;
+const paste = (t = '풀') => `<div class="cell paste"><span>${t}</span></div>`;
+const blankRows = (n, k = 6) => Array.from({length: n}, () => `<div class="row"><div class="cells">${blank(k)}</div></div>`).join('');
+const pick = items => `<div class="pick">${items.map(([w, e]) => `<div>${e}<small>${w}</small></div>`).join('')}</div>`;
+function shuffle(a, seed) { const R = rng(seed), b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+function outline(t, size = 40) {
+  return `<svg viewBox="0 0 100 100" style="width:${size}mm;height:${size}mm;flex:none"><text x="50" y="84" font-size="92" text-anchor="middle"
+    fill="none" stroke="#333" stroke-width="1.4" font-family="Noto Sans KR, sans-serif" font-weight="700">${t}</text></svg>`;
+}
+function dice(n, size = 30) {
+  const P = {1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[25, 25], [50, 50], [75, 75]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]],
+             5: [[25, 25], [75, 25], [50, 50], [25, 75], [75, 75]]}[n];
+  return `<svg viewBox="0 0 100 100" style="width:${size}mm;height:${size}mm;flex:none"><rect x="3" y="3" width="94" height="94" rx="12" fill="#fff" stroke="#8fa3b8" stroke-width="2.5"/>
+    ${P.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#334"/>`).join('')}</svg>`;
+}
 /* ---------- 선 긋기 (SVG) ---------- */
 const W = 184, H = 25;          // mm 단위 viewBox
 const dash = 'stroke="#aab3bd" stroke-width="0.9" stroke-dasharray="2.2 1.8" fill="none" stroke-linecap="round"';
@@ -211,54 +242,32 @@ const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#3bb273"/>`;
 function svg(inner) { return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`; }
 function series(n, fn) { let s = ''; const step = (W - 8) / n; for (let i = 0; i < n; i++) s += fn(6 + i * step + step / 2 - 5, i); return s; }
 
-{
-const ALPHA = [["A", "apple", "🍎"], ["B", "ball", "⚽"], ["C", "cat", "🐱"], ["D", "dog", "🐶"], ["E", "egg", "🥚"], ["F", "fish", "🐟"], ["G", "grape", "🍇"], ["H", "hat", "🎩"], ["I", "ice cream", "🍦"], ["J", "juice", "🧃"], ["K", "kite", "🪁"], ["L", "lion", "🦁"], ["M", "moon", "🌙"], ["N", "nose", "👃"], ["O", "orange", "🍊"], ["P", "pig", "🐷"], ["Q", "queen", "👸"], ["R", "rabbit", "🐰"], ["S", "sun", "☀️"], ["T", "tree", "🌳"], ["U", "umbrella", "☂️"], ["V", "violin", "🎻"], ["W", "whale", "🐋"], ["X", "fox", "🦊"], ["Y", "yo-yo", "🪀"], ["Z", "zebra", "🦓"]];
+const DAYS = ['월', '수', '금'];
 
-const tf = x => x;
-[[0, 7], [7, 14], [14, 20], [20, 26]].forEach(([a, b], i) => {
-  const part = ALPHA.slice(a, b);
-  pages.push(page(`① 알파벳 대문자 ${i + 1}`, `${tf(part[0][0])} ~ ${tf(part[part.length - 1][0])} — 글자 이름을 말하며 써요`,
-    `<div class="rows">${part.map(([L, w, e]) => letterRow(tf(L), `${e} ${w.replace(L.toLowerCase(), m => `<b style="font-size:inherit;margin:0">${m}</b>`)}`)).join('')}</div>`,
-    undefined, { cell: '26mm', rowgap: '2.6mm' }));
-});
-
+const ABC = {A: ['apple', '🍎'], B: ['ball', '⚽'], C: ['cat', '🐱'], D: ['dog', '🐶'], E: ['egg', '🥚'],
+             F: ['fish', '🐟'], G: ['grape', '🍇'], H: ['hat', '🎩'], I: ['ice cream', '🍦'], J: ['juice', '🧃']};
+function abcPage(title, letters, big, cellmm) {
+  return page(title, '큰 글자를 꾸미고, 이름을 말하며 따라 써요',
+    `<div class="rows">${letters.map(L => { const [w, e] = ABC[L];
+      return `<div class="row"><div class="cells" style="gap:5mm;align-items:center">${outline(L, big)}<span style="font-size:${big * 0.55}mm">${e}</span>
+        <span style="font-size:20pt;font-weight:700"><b style="color:#e8618c">${w[0]}</b>${w.slice(1)}</span></div>
+        <div class="cells">${cell(L, 'model')}${cell(L, 'trace')}${cell(L, 'trace')}${cell(L, 'trace')}${cell('')}${cell('')}</div></div>`; }).join('')}</div>`,
+    '알파벳 노래를 부르며 해요', { cell: cellmm, rowgap: '5mm' });
 }
-{
-const ALPHA = [["A", "apple", "🍎"], ["B", "ball", "⚽"], ["C", "cat", "🐱"], ["D", "dog", "🐶"], ["E", "egg", "🥚"], ["F", "fish", "🐟"], ["G", "grape", "🍇"], ["H", "hat", "🎩"], ["I", "ice cream", "🍦"], ["J", "juice", "🧃"], ["K", "kite", "🪁"], ["L", "lion", "🦁"], ["M", "moon", "🌙"], ["N", "nose", "👃"], ["O", "orange", "🍊"], ["P", "pig", "🐷"], ["Q", "queen", "👸"], ["R", "rabbit", "🐰"], ["S", "sun", "☀️"], ["T", "tree", "🌳"], ["U", "umbrella", "☂️"], ["V", "violin", "🎻"], ["W", "whale", "🐋"], ["X", "fox", "🦊"], ["Y", "yo-yo", "🪀"], ["Z", "zebra", "🦓"]];
-
-const tf = x => x.toLowerCase();
-[[0, 7], [7, 14], [14, 20], [20, 26]].forEach(([a, b], i) => {
-  const part = ALPHA.slice(a, b);
-  pages.push(page(`② 알파벳 소문자 ${i + 1}`, `${tf(part[0][0])} ~ ${tf(part[part.length - 1][0])} — 글자 이름을 말하며 써요`,
-    `<div class="rows">${part.map(([L, w, e]) => letterRow(tf(L), `${e} ${w.replace(L.toLowerCase(), m => `<b style="font-size:inherit;margin:0">${m}</b>`)}`)).join('')}</div>`,
-    undefined, { cell: '26mm', rowgap: '2.6mm' }));
-});
-
-}
-{
-
-const words = [['cat', '🐱'], ['dog', '🐶'], ['sun', '☀️'], ['pig', '🐷'], ['hat', '🎩'], ['cup', '☕'], ['bus', '🚌'], ['egg', '🥚']];
-pages.push(page('③ 쉬운 단어', '세 글자 단어예요. 읽어 주면서 따라 써요',
-  `<div class="rows">${words.map(([w, e]) => wordRow(w, e)).join('')}</div>`,
-  '다 쓰면 단어 옆에 그림도 그려 봐요', { cell: '23mm', rowgap: '5.5mm' }));
-
-}
-{ /* 대문자 A~Z 복습 */
-  const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-  const all = [...L.map(c => cell(c, 'trace')), ...Array.from({length: 4}, () => cell(''))];
-  const rows = []; for (let i = 0; i < all.length; i += 6) rows.push(`<div class="row"><div class="cells">${all.slice(i, i + 6).join('')}</div></div>`);
-  pages.push(page('대문자 A~Z 복습', 'ABC 노래를 부르며 순서대로 따라 써요. 빈칸에는 좋아하는 글자를!',
-    `<div class="rows">${rows.join('')}</div>`, undefined, { cell: '28mm', rowgap: '8mm' }));
+function findPage(title, letters, colors, seed) {
+  const pool = shuffle([...letters.repeat(6), ...'KMRSWXZ'], seed).slice(0, 36);
+  return page(title, '같은 글자끼리 같은 색으로 ○ 해요',
+    `<div class="note" style="font-size:13pt">${[...letters].map((L, i) => `<b>${L}</b> ${colors[i]}`).join(' · ')}</div>
+     <div class="rows" style="--cell:27mm;--rowgap:2.5mm">${[0, 6, 12, 18, 24, 30].map(i => `<div class="row"><div class="cells">${pool.slice(i, i + 6).map(c => emoCell(c)).join('')}</div></div>`).join('')}</div>`,
+    '다른 글자(K, M, R…)는 그냥 두어요');
 }
 
-const SHOW = [0, 1, 2, 3, 9];
+pages.push(abcPage('A · B', ['A', 'B'], 46, '27mm'));
+pages.push(abcPage('C · D · E', ['C', 'D', 'E'], 32, '24mm'));
+pages.push(findPage('A~E 찾기', 'ABCDE', ['빨강', '주황', '노랑', '초록', '파랑'], 4));
 
-/* ---------- 이번 주 5장 (하루 1장) ---------- */
-const DAYS = ['월', '화', '수', '목', '금'];
-document.getElementById('book').innerHTML = SHOW.map((i, d) =>
-  pages[i].replace(/<h1>[①-⑳]?\s*/, `<h1><span class="day">${DAYS[d]}</span>`)).join('');
-
-/* 화면이 좁으면(휴대폰) 장 전체가 보이게 축소 — 인쇄에는 영향 없음 */
+document.getElementById('book').innerHTML = pages.map((p, d) =>
+  p.replace(/<h1>[①-⑳]?\s*/, `<h1><span class="day">${DAYS[d]}</span>`)).join('');
 function fit() {
   const mm = 96 / 25.4, full = 210 * mm + 32;
   const z = Math.min(1, window.innerWidth / full);
