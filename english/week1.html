@@ -264,7 +264,19 @@ function findPage(title, letters, colors, seed) {
 
 pages.push(abcPage('A · B', ['A', 'B'], 46, '27mm'));
 pages.push(abcPage('C · D · E', ['C', 'D', 'E'], 32, '24mm'));
-pages.push(findPage('A~E 찾기', 'ABCDE', ['빨강', '주황', '노랑', '초록', '파랑'], 4));
+{
+  const L = 'ABCDE'.split('');
+  const big = c => `<div class="cell cut" style="--cell:33mm"><span style="font-size:22mm;font-weight:700">${c}</span></div>`;
+  const pic = c => `<div class="cell cut" style="--cell:33mm;flex-direction:column"><span style="font-size:16mm;line-height:1">${ABC[c][1]}</span><span style="font-size:11pt;font-weight:700">${ABC[c][0]}</span></div>`;
+  pages.push(page('A~E 카드 놀이', '글자 카드와 그림 카드를 오려서 짝을 지어요', `
+    <div class="cells" style="justify-content:center">${L.map(big).join('')}</div>
+    <div class="cells" style="justify-content:center;margin-top:3mm">${shuffle(L, 8).map(pic).join('')}</div>
+    <div class="guide" style="margin-top:6mm"><h2>놀이 방법</h2><ol>
+      <li><b>짝 맞추기</b>: "A — apple!" 말하며 글자와 그림을 나란히 놓아요.</li>
+      <li><b>기억 게임</b>: 10장을 뒤집어 놓고 2장씩 뒤집어 짝이 맞으면 가져가요.</li>
+      <li><b>숨은 글자</b>: 어른이 글자 카드 하나를 숨기면 무엇이 없는지 맞혀요.</li></ol></div>`,
+    '카드는 봉투에 넣어 두고, 다음 주 F~J 카드와 합쳐서 놀아요'));
+}
 
 document.getElementById('book').innerHTML = pages.map((p, d) =>
   p.replace(/<h1>[①-⑳]?\s*/, `<h1><span class="day">${DAYS[d]}</span>`)).join('');
