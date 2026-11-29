@@ -276,9 +276,17 @@ const DAYS = ['월', '화', '수', '목', '금'];
     '하나 더하면 다음 숫자가 돼요: 1 다음 2, 2 다음 3…', { cell: '26mm', rowgap: '6mm' }));
 }
 {
-  const a = [['1', '하나 ●'], ['2', '둘 ●●'], ['3', '셋 ●●●'], ['4', '넷 ●●●●'], ['5', '다섯 ●●●●●']];
-  pages.push(page('숫자 1~5 복습', '회색 숫자 1개만 따라 쓰고, 나머지는 혼자 써요',
-    `<div class="rows">${a.map(([c, t]) => letterRow(c, t, 6, 1)).join('')}</div>`, undefined, { cell: '29mm', rowgap: '7mm' }));
+  const board = seed => shuffle([1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 3, 2, 4, 1, 5, 3], seed).slice(0, 9);
+  const grid = (b, who) => `<div><div class="sect" style="text-align:center">${who}</div>
+    <div class="cells" style="flex-wrap:wrap;width:${3 * 27 + 4}mm;gap:2mm">${b.map(n => `<div class="cell" style="--cell:27mm">${dice(n, 22)}</div>`).join('')}</div></div>`;
+  pages.push(page('점 카드 빙고', '주사위를 굴려서 같은 점 모양을 찾아 ○! 한 줄이 되면 빙고', `
+    <div class="twin">${grid(board(7), '🧒 내 판')}${grid(board(19), '🧑 어른 판')}</div>
+    <div class="guide" style="margin-top:4mm"><h2>놀이 방법</h2><ol>
+      <li>번갈아 주사위를 굴려요. <b>6이 나오면 다시</b> 굴려요.</li>
+      <li>점을 <b>세지 말고 한눈에</b> 보고, 내 판에서 같은 모양 하나에 ○ 해요.</li>
+      <li>가로·세로·대각선 한 줄이 먼저 되면 "빙고!"</li>
+      <li>한 판 더 할 때는 다른 색으로 ○ 하거나, 바둑돌·과자를 올려 놓아요.</li></ol></div>`,
+    '이기고 지는 것보다 "몇 개인지 바로 봤다"가 중요해요'));
 }
 
 document.getElementById('book').innerHTML = pages.map((p, d) =>

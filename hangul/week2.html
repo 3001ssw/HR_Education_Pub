@@ -244,42 +244,47 @@ function series(n, fn) { let s = ''; const step = (W - 8) / n; for (let i = 0; i
 
 const DAYS = ['월', '화', '수', '목', '금'];
 
-const startPick = (title, sub, ch, cap1, items) => page(title, sub, `
-  <div class="rows" style="--cell:29mm">${letterRow(ch, cap1)}${letterRow(ch, '이번엔 혼자 써 봐요', 6, 1)}</div>
-  <div class="sect">👂 "${ch === 'ㄱ' ? '그' : '느'}" 소리로 시작하는 그림에 ○</div>${pick(items)}`, undefined, { cell: '29mm', rowgap: '4mm' });
+/* 이번 주 목표: ㄱ(그)·ㄴ(느) 소리를 알고, ㅏ·ㅓ와 합쳐 가·거·나·너를 만들어 읽는다 */
+const meet = (ch, snd, how, items) => page(`${ch} 만나기`, `${ch}은 "${snd}" 소리! 그림 이름의 첫소리를 잘 들어 봐요`, `
+  <div class="twin" style="align-items:center">${outline(ch, 58)}<div style="font-size:12pt;line-height:1.9">${how}</div></div>
+  <div class="rows" style="--cell:27mm">${letterRow(ch, ch === 'ㄱ' ? '기역 — 옆으로 ─ 갔다가 아래로 꺾어요 (한 번에)' : '니은 — 아래로 │ 내려와서 옆으로 꺾어요 (한 번에)')}</div>
+  <div class="sect">👂 "${snd}" 소리로 시작하는 그림에 ○</div>${pick(items)}
+  <div class="sect">🏠 집에서 "${snd}" 소리로 시작하는 물건을 찾아 그려요</div><div class="box" style="width:100%;height:42mm"></div>`, '큰 글자는 손가락으로 따라 그린 다음 마음대로 꾸며요', { cell: '27mm' });
 
-pages.push(startPick('자음 ㄱ (기역)', '기차의 "기", 고양이의 "고" — ㄱ은 "그" 소리', 'ㄱ', '기역 — 옆으로 ─ 갔다가 아래로 꺾어요 (한 번에)',
+const join = (c, pairs, items, rule) => page(`${pairs.map(p => p[2]).join(' · ')} 만들기`, `"${c === 'ㄱ' ? '그' : '느'}"에 "아"를 붙이면? 소리를 이어 말하며 합쳐요`, `
+  <div class="rows" style="--cell:26mm;--rowgap:4mm">${pairs.map(([a, b, t]) => `<div class="row"><div class="cells">${cell(a, 'model')}<div class="op">+</div>${cell(b, 'model')}
+    <div class="op">=</div>${cell(t, 'trace')}${cell(t, 'trace')}${cell('')}</div></div>`).join('')}</div>
+  <div class="note" style="margin-top:3mm">🗣 "${c === 'ㄱ' ? '그' : '느'}-아 … ${pairs[0][2]}!", "${c === 'ㄱ' ? '그' : '느'}-어 … ${pairs[1][2]}!" 천천히 이어 말해요</div>
+  <div class="sect">🔍 ${rule}</div>${pick(items)}
+  <div class="sect">📖 손가락으로 짚으며 읽어 봐요</div>
+  <div class="cells" style="--cell:22mm">${shuffle([pairs[0][2], pairs[1][2], pairs[0][2], pairs[1][2], pairs[0][2], pairs[1][2], pairs[1][2]], 3).map(c => emoCell(c)).join('')}</div>`, undefined, { cell: '26mm' });
+
+pages.push(meet('ㄱ', '그', '🚂 기찻길처럼<br>옆으로 쭉 가다가<br>아래로 꺾어요!',
   [['기차', '🚂'], ['나비', '🦋'], ['고양이', '🐱'], ['사과', '🍎'], ['가방', '🎒'], ['곰', '🐻'], ['오리', '🦆'], ['거북이', '🐢']]));
-pages.push(startPick('자음 ㄴ (니은)', '나비의 "나", 눈사람의 "눈" — ㄴ은 "느" 소리', 'ㄴ', '니은 — 아래로 │ 내려와서 옆으로 꺾어요 (한 번에)',
+pages.push(join('ㄱ', [['ㄱ', 'ㅏ', '가'], ['ㄱ', 'ㅓ', '거']],
+  [['가방', '🎒'], ['거북이', '🐢'], ['가위', '✂️'], ['거미', '🕷️'], ['가지', '🍆'], ['기차', '🚂'], ['거울', '🪞'], ['고래', '🐳']],
+  '첫 글자가 "가"면 빨간색 ○, "거"면 파란색 ○ (둘 다 아니면 그냥 두어요)'));
+pages.push(meet('ㄴ', '느', '🛝 미끄럼틀처럼<br>아래로 쭉 내려와서<br>옆으로 꺾어요!',
   [['나무', '🌳'], ['기차', '🚂'], ['눈사람', '⛄'], ['사자', '🦁'], ['나비', '🦋'], ['고양이', '🐱'], ['냄비', '🍲'], ['우유', '🥛']]));
 
-pages.push(page('글자 만들기 — 오려 붙이기', '자음 카드와 모음 카드를 오려서 합치면 글자가 돼요!', `
+pages.push(page('글자 합치기 — 오려 붙이기', '카드를 오려서 자음은 왼쪽, 모음은 오른쪽에 붙여요', `
   <div class="sect">✂ 점선을 따라 카드 8장을 오려요</div>
-  <div class="rows" style="--cell:28mm;--rowgap:3mm"><div class="row"><div class="cells">${['ㄱ', 'ㄴ', 'ㄱ', 'ㄴ'].map(cut).join('')}</div></div>
+  <div class="rows" style="--cell:27mm;--rowgap:3mm"><div class="row"><div class="cells">${['ㄴ', 'ㄴ', 'ㄱ', 'ㄱ'].map(cut).join('')}</div></div>
     <div class="row"><div class="cells">${['ㅏ', 'ㅓ', 'ㅏ', 'ㅓ'].map(cut).join('')}</div></div></div>
-  <div class="sect">🧴 회색 글자를 보고, 자음은 왼쪽 칸 · 모음은 오른쪽 칸에 붙여요</div>
-  <div class="rows" style="--cell:28mm;--rowgap:4mm">${['가', '거', '나', '너'].map(t => `<div class="row"><div class="cells">${cell(t, 'trace')}
+  <div class="sect">🧴 회색 글자를 보고 붙인 다음 소리 내어 읽어요</div>
+  <div class="rows" style="--cell:27mm;--rowgap:4mm">${['나', '너', '가', '거'].map(t => `<div class="row"><div class="cells">${cell(t, 'trace')}
     <div class="op">=</div>${paste('자음')}<div class="op">+</div>${paste('모음')}</div></div>`).join('')}</div>`,
-  '붙인 다음 소리 내어 읽어요: 가! 거! 나! 너!', { cell: '28mm' }).replace(/<span>([ㄱㄴㅏㅓ])<\/span>/g, '<span style="font-weight:700">$1</span>'));
+  '나 · 너는 이번 주 새 글자, 가 · 거는 화요일에 만든 글자예요', { cell: '27mm' }).replace(/<span>([ㄱㄴㅏㅓ])<\/span>/g, '<span style="font-weight:700">$1</span>'));
 
 {
-  const read = shuffle(['가', '거', '나', '너', '가', '나', '거', '너'], 5);
-  pages.push(page('가 · 거 · 나 · 너 쓰기', 'ㄱ과 ㄴ에 ㅏ ㅓ를 붙이면?',
-    `<div class="rows">${[['가', 'ㄱ + ㅏ'], ['거', 'ㄱ + ㅓ'], ['나', 'ㄴ + ㅏ'], ['너', 'ㄴ + ㅓ']].map(([c, t]) => letterRow(c, t)).join('')}</div>
-     <div class="sect">📖 손가락으로 짚으며 읽어 봐요</div>
-     <div class="cells" style="--cell:21mm">${read.map(c => emoCell(c)).join('')}</div>`,
-    undefined, { cell: '29mm', rowgap: '4mm' }));
-}
-
-{
-  const S = shuffle([...Array(7).fill('가'), ...Array(5).fill('나'), ...Array(3).fill('거'), ...Array(3).fill('너'), '다', '마'], 21);
-  let s = '';
-  S.forEach((t, i) => { const x = 18 + (i % 5) * 37, y = 26 + Math.floor(i / 5) * 54;
-    s += `<path d="M${x} ${y + 21} q-3 9 2 16 t-1 14" fill="none" stroke="#99a" stroke-width="0.6"/>
-      <ellipse cx="${x}" cy="${y}" rx="15" ry="19" fill="#fff" stroke="#556" stroke-width="0.9"/><path d="M${x - 2.5} ${y + 19} h5 l-2.5 3 z" fill="#556"/>
-      <text x="${x}" y="${y + 6}" font-size="15" text-anchor="middle" font-family="Noto Sans KR, sans-serif" font-weight="700" fill="#333">${t}</text>`; });
-  pages.push(page('글자 풍선 색칠', '"가"는 빨간색, "나"는 파란색, "거"는 노란색, "너"는 초록색으로 칠해요',
-    `<svg class="bigsvg" viewBox="0 0 184 222" preserveAspectRatio="xMidYMid meet">${s}</svg>`, '색칠이 끝나면 풍선이 몇 개씩인지 세어 봐요'));
+  const B = shuffle(['가', '거', '나', '너', '가', '나', '거', '너', '나'], 13);
+  pages.push(page('나 · 너 쓰고 빙고!', '나와 너를 써 보고, 가 거 나 너 빙고 놀이를 해요', `
+    <div class="rows" style="--cell:24mm;--rowgap:3mm">${letterRow('나', 'ㄴ + ㅏ', 6, 2)}${letterRow('너', 'ㄴ + ㅓ', 6, 2)}</div>
+    <div class="sect">🎲 빙고: 어른이 글자를 부르면 찾아서 ○! 한 줄이 되면 "빙고!"</div>
+    <div class="twin">${[B, shuffle(B, 29)].map((b, i) => `<div><div class="sect" style="text-align:center">${i ? '🧑 어른 판' : '🧒 내 판'}</div>
+      <div class="cells" style="--cell:27mm;flex-wrap:wrap;width:${27 * 3 + 4}mm;gap:2mm">${b.map(c => emoCell(c)).join('')}</div></div>`).join('')}</div>
+    <div class="note" style="margin-top:3mm;text-align:center">부르는 순서 예) 나 → 가 → 너 → 거 → 나 … 다음엔 아이가 부르고 어른이 찾아요</div>`,
+    '이름도 한 번 써 보면 좋아요', { cell: '24mm' }));
 }
 
 document.getElementById('book').innerHTML = pages.map((p, d) =>

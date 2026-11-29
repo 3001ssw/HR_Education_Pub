@@ -264,7 +264,18 @@ function findPage(title, letters, colors, seed) {
 
 pages.push(abcPage('F · G', ['F', 'G'], 46, '27mm'));
 pages.push(abcPage('H · I · J', ['H', 'I', 'J'], 32, '24mm'));
-pages.push(findPage('F~J 찾기', 'FGHIJ', ['빨강', '주황', '노랑', '초록', '파랑'], 9));
+{
+  const L = 'ABCDEFGHIJ'.split('');
+  const pts = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 19 : 44, t = -Math.PI / 2 + i * Math.PI / 5; pts.push([50 + r * Math.cos(t), 52 + r * Math.sin(t)]); }
+  const svgDots = pts.map(([x, y], i) => { const d = Math.hypot(x - 50, y - 52), lx = x + (x - 50) / d * 6, ly = y + (y - 52) / d * 6 + 1.8;
+    return `<circle cx="${x}" cy="${y}" r="${i ? 1.4 : 2}" fill="${i ? '#334' : '#3bb273'}"/><text x="${lx}" y="${ly}" font-size="5.5" font-weight="700" text-anchor="middle" fill="#334">${L[i]}</text>`; }).join('');
+  const seq = L.map((c, i) => i % 2 ? cell('') : cell(c, 'trace'));
+  pages.push(page('A → J 점 잇기', '알파벳 노래를 부르며 A부터 J까지 이어요. 마지막엔 A로 돌아가요!', `
+    <svg viewBox="0 -6 100 108" style="width:100%;height:140mm">${svgDots}</svg>
+    <div class="sect">✏️ 빈칸에 들어갈 글자를 써요</div>
+    <div class="rows" style="--cell:30mm;--rowgap:3mm"><div class="row"><div class="cells">${seq.slice(0, 5).join('')}</div></div>
+      <div class="row"><div class="cells">${seq.slice(5).join('')}</div></div></div>`, '무엇이 됐나요? 반짝반짝 색칠해요'));
+}
 
 document.getElementById('book').innerHTML = pages.map((p, d) =>
   p.replace(/<h1>[①-⑳]?\s*/, `<h1><span class="day">${DAYS[d]}</span>`)).join('');
