@@ -193,12 +193,19 @@ const consonants = [
   ['ㄷ', '디귿 — 위에 ─ → 아래로 내려와 꺾어 └─'],
   ['ㄹ', '리을 — ─┐ → 가운데 ─ → 아래로 내려와 └─'],
   ['ㅁ', '미음 — 왼쪽 │ → 위에서 꺾어 ┐ → 바닥 ─'],
+  ['ㅂ', '비읍 — 왼쪽 │ → 오른쪽 │ → 가운데 ─ → 바닥 ─'],
   ['ㅅ', '시옷 — 왼쪽으로 ╱ → 가운데서 오른쪽으로 ╲'],
   ['ㅇ', '이응 — 위에서 시작해 왼쪽으로 동그랗게 ○'],
+  ['ㅈ', '지읒 — 옆으로 ─ 갔다가 왼쪽 아래로 ╱ (한 번에) → 오른쪽 ╲'],
+  ['ㅊ', '치읓 — 꼭지 짧게 ─ → ㅈ 쓰기'],
+  ['ㅋ', '키읔 — ㄱ 쓰기 → 가운데 ─'],
+  ['ㅌ', '티읕 — 위 ─ → 가운데 ─ → 아래로 내려와 └─'],
+  ['ㅍ', '피읖 — 위 ─ → 왼쪽 │ → 오른쪽 │ → 바닥 ─'],
+  ['ㅎ', '히읗 — 꼭지 ─ → 가로 ─ → 동그라미 ○'],
 ];
 const syllables = [
-  ['가', 'ㄱ + ㅏ'], ['나', 'ㄴ + ㅏ'], ['다', 'ㄷ + ㅏ'], ['라', 'ㄹ + ㅏ'],
-  ['마', 'ㅁ + ㅏ'], ['사', 'ㅅ + ㅏ'], ['아', 'ㅇ + ㅏ'], ['하', 'ㅎ + ㅏ'],
+  ['가', 'ㄱ + ㅏ'], ['나', 'ㄴ + ㅏ'], ['다', 'ㄷ + ㅏ'], ['라', 'ㄹ + ㅏ'], ['마', 'ㅁ + ㅏ'], ['바', 'ㅂ + ㅏ'], ['사', 'ㅅ + ㅏ'],
+  ['아', 'ㅇ + ㅏ'], ['자', 'ㅈ + ㅏ'], ['차', 'ㅊ + ㅏ'], ['카', 'ㅋ + ㅏ'], ['타', 'ㅌ + ㅏ'], ['파', 'ㅍ + ㅏ'], ['하', 'ㅎ + ㅏ'],
 ];
 const easyWords = [['나무','🌳'],['우유','🥛'],['오이','🥒'],['하마','🦛'],['사자','🦁'],['고기','🍖'],['아기','👶'],['나비','🦋']];
 const hardWords = [['엄마','👩'],['아빠','👨'],['사랑','❤️'],['사과','🍎'],['곰','🐻'],['강아지','🐶']];
@@ -252,15 +259,16 @@ pages.push(page('③ 모음 — 기둥 글자', '아 · 어 · 오 · 우 · 으
   undefined, { cell: '29mm', rowgap: '3.2mm' }));
 
 /* 4. 자음 */
-pages.push(page('④ 자음 — 기본 글자', '기역 · 니은 · 디귿… 이름을 말하며 써요',
-  `<div class="rows">${consonants.map(([c, t]) => letterRow(c, t)).join('')}</div>`,
-  undefined, { cell: '26mm', rowgap: '2.6mm' }));
+[[0, 7, 'ㄱ ~ ㅅ'], [7, 14, 'ㅇ ~ ㅎ']].forEach(([a, b, s], i) =>
+  pages.push(page(`④ 자음 ${i + 1}`, `${s} — 기역 · 니은 · 디귿… 이름을 말하며 써요`,
+    `<div class="rows">${consonants.slice(a, b).map(([c, t]) => letterRow(c, t)).join('')}</div>`,
+    undefined, { cell: '26mm', rowgap: '2.6mm' })));
 
 /* 5. 글자 만들기 (2장) */
-[[0, 4, '가 · 나 · 다 · 라'], [4, 8, '마 · 사 · 아 · 하']].forEach(([a, b, s], i) =>
+[[0, 7, '가 ~ 사'], [7, 14, '아 ~ 하']].forEach(([a, b, s], i) =>
   pages.push(page(`⑤ 글자 만들기 ${i + 1}`, `자음 + ㅏ = ${s}  — "가나다라마바사~" 노래로 불러요`,
-    `<div class="rows">${syllables.slice(a, b).map(([c, t]) => letterRow(c, t, 5, 2)).join('')}</div>`,
-    undefined, { cell: '34mm', rowgap: '6mm' })));
+    `<div class="rows">${syllables.slice(a, b).map(([c, t]) => letterRow(c, t)).join('')}</div>`,
+    undefined, { cell: '26mm', rowgap: '2.6mm' })));
 
 /* 6. 쉬운 낱말 */
 pages.push(page('⑥ 쉬운 낱말', '받침 없는 낱말이에요. 다 쓰면 그림도 그려 봐요',
@@ -278,9 +286,14 @@ pages.push(page('⑦ 받침 있는 낱말 (도전!)', '아래에 받침이 붙�
 /* 복습: 모음·자음 — 따라쓰기 1칸, 혼자 쓰기 4칸 */
 pages.push(page('모음 복습', '회색 글자 1개만 따라 쓰고, 나머지는 혼자 써요',
   `<div class="rows">${vowels.map(([c, t]) => letterRow(c, t, 6, 1)).join('')}</div>`, undefined, { cell: '29mm', rowgap: '3.2mm' }));
-pages.push(page('자음 복습', '회색 글자 1개만 따라 쓰고, 나머지는 혼자 써요',
-  `<div class="rows">${consonants.map(([c, t]) => letterRow(c, t, 6, 1)).join('')}</div>`, undefined, { cell: '26mm', rowgap: '2.6mm' }));
-const SHOW = [1, 2, 3, 4, 5];
+{ /* 자음 14개를 한 장에: 글자마다 따라쓰기 1칸 + 혼자 쓰기 2칸, 한 줄에 2글자 */
+  const rows = [];
+  for (let i = 0; i < 14; i += 2) rows.push(`<div class="row"><div class="cells">${[i, i + 1].map(k =>
+    cell(consonants[k][0], 'trace') + cell('') + cell('')).join('<div class="wordgap" style="width:6mm"></div>')}</div></div>`);
+  pages.push(page('자음 복습', 'ㄱ부터 ㅎ까지 14글자! 이름을 말하며 회색 글자를 따라 쓰고, 옆 칸에 혼자 써요',
+    `<div class="rows">${rows.join('')}</div>`, undefined, { cell: '26mm', rowgap: '3.5mm' }));
+}
+const SHOW = [1, 2, 3, 4, 5];   // 1주차: 선 긋기 · 이름 · 모음 · 자음 1 · 자음 2
 
 /* ---------- 이번 주 5장 (하루 1장) ---------- */
 const DAYS = ['월', '화', '수', '목', '금'];
