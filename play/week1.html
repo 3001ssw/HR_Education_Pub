@@ -242,7 +242,48 @@ const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#3bb273"/>`;
 function svg(inner) { return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`; }
 function series(n, fn) { let s = ''; const step = (W - 8) / n; for (let i = 0; i < n; i++) s += fn(6 + i * step + step / 2 - 5, i); return s; }
 
-const DAYS = ['화', '목', '주말'];
+
+/* 장갑 그림 (짝 잇기·색칠용) */
+function mitten(x, y, s, color, pat) {
+  const id = 'm' + Math.round(x) + '_' + Math.round(y);
+  const body = `M${x + 8 * s} ${y + 40 * s} L${x + 8 * s} ${y + 14 * s} Q${x + 8 * s} ${y} ${x + 20 * s} ${y} Q${x + 32 * s} ${y} ${x + 32 * s} ${y + 14 * s} L${x + 32 * s} ${y + 40 * s} Z
+    M${x + 8 * s} ${y + 24 * s} Q${x} ${y + 22 * s} ${x + 1 * s} ${y + 14 * s} Q${x + 3 * s} ${y + 8 * s} ${x + 8 * s} ${y + 13 * s} Z`;
+  let deco = '';
+  if (pat === 'stripe') for (let k = 0; k < 3; k++) deco += `<path d="M${x + 8 * s} ${y + (16 + k * 7) * s} H${x + 32 * s}" stroke="#fff" stroke-width="${2.2 * s}"/>`;
+  if (pat === 'dot') [[15, 12], [25, 18], [15, 26], [25, 32]].forEach(([a, b]) => deco += `<circle cx="${x + a * s}" cy="${y + b * s}" r="${2.2 * s}" fill="#fff"/>`);
+  if (pat === 'star') deco += `<text x="${x + 20 * s}" y="${y + 28 * s}" font-size="${14 * s}" text-anchor="middle" fill="#fff">★</text>`;
+  if (pat === 'heart') deco += `<text x="${x + 20 * s}" y="${y + 28 * s}" font-size="${14 * s}" text-anchor="middle" fill="#fff">♥</text>`;
+  if (pat === 'zig') deco += `<path d="M${x + 9 * s} ${y + 22 * s} l${4 * s} ${-5 * s} l${4 * s} ${5 * s} l${4 * s} ${-5 * s} l${4 * s} ${5 * s} l${4 * s} ${-5 * s} l${3 * s} ${4 * s}" fill="none" stroke="#fff" stroke-width="${1.8 * s}"/>`;
+  return `<path d="${body}" fill="${color}" stroke="#334" stroke-width="0.8"/>${deco}
+    <rect x="${x + 7 * s}" y="${y + 37 * s}" width="${26 * s}" height="${6 * s}" rx="${1.5 * s}" fill="#fff" stroke="#334" stroke-width="0.8"/>`;
+}
+
+const DAYS = ['월', '화', '화', '수', '목', '목', '금', '금', '주말', '주말'];
+
+{
+  /* 월 — 종이 찢어 붙이기 (가위 전에 손 힘 기르기) */
+  const s = `<path d="M55 180 L55 92 Q55 28 100 28 Q145 28 145 92 L145 180 Z" fill="#fff" stroke="#334" stroke-width="1.2"/>
+    <path d="M55 120 Q22 112 25 82 Q29 62 48 70 L55 80" fill="#fff" stroke="#334" stroke-width="1.2"/>
+    <rect x="48" y="166" width="104" height="26" rx="5" fill="#f3f6f9" stroke="#334" stroke-width="1.2"/>
+    <text x="100" y="184" font-size="9" text-anchor="middle" fill="#b7c0ca">여기는 하얀 종이·솜</text>
+    <text x="100" y="105" font-size="9" text-anchor="middle" fill="#c9d2dc">색종이 조각을 붙여요</text>`;
+  pages.push(page('알록달록 장갑 꾸미기', '색종이를 손으로 찢어서 장갑을 채워요 (가위 없이!)', `
+    <ol class="steps"><li>색종이를 두 손가락으로 잡고 "쭉~" 찢어 작은 조각을 만들어요. 엄지와 검지로 집는 연습이에요.</li><li>장갑 안에 풀을 바르고 조각을 붙여요. 빈틈이 없을수록 따뜻한 장갑!</li><li>손목 부분은 하얀 종이나 솜을 붙여요.</li></ol>
+    <svg class="bigsvg" viewBox="0 0 180 200" preserveAspectRatio="xMidYMid meet">${s}</svg>`, '찢은 조각이 크든 작든 괜찮아요. 다 붙이면 ⭐ 하나!'));
+}
+{
+  /* 화 — 얼음 조각 싹둑 (한 번에 자르기) */
+  const cols = ['#dbeafe', '#e0f2fe', '#ede9fe', '#d8f3dc'];
+  const icons = [['❄️', '🧊', '❄️', '🧊', '❄️'], ['⛄', '❄️', '⛄', '❄️', '⛄'], ['🧤', '🧣', '🧤', '🧣', '🧤'], ['⭐', '❄️', '⭐', '❄️', '⭐']];
+  const strip = (c, ic) => `<div style="display:flex;height:27mm;background:${c};border-top:1.6px dashed #6b7785;border-bottom:1.6px dashed #6b7785;margin-bottom:6mm">${
+    ic.map((e, i) => `<div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:24pt;${i ? 'border-left:1.6px dashed #6b7785;' : ''}position:relative">${i ? '<span style="position:absolute;left:-3mm;top:-5mm;font-size:10pt">✂</span>' : ''}${e}</div>`).join('')}</div>`;
+  pages.push(page('얼음 조각 싹둑', '띠를 짧은 점선대로 한 번씩 싹둑! 얼음 조각을 만들어요', `
+    <ol class="steps"><li>어른이 긴 띠(가로 점선)를 오려 주세요. 아이는 짧은 세로 점선을 "싹둑" 한 번에 잘라요.</li><li>잘린 얼음 조각을 세어 봐요. "몇 개 만들었어?"</li><li>조각 3개를 아래 얼음 상자에 붙여요.</li></ol>
+    ${icons.map((ic, i) => strip(cols[i], ic)).join('')}
+    <div class="sect">🧊 얼음 상자</div>
+    <div class="cells" style="--cell:30mm;justify-content:center;gap:5mm">${paste()}${paste()}${paste()}</div>`, '한 번에 싹둑 자르는 것이 오늘의 연습이에요'));
+}
+
 
 {
   let s = `<rect x="8" y="8" width="164" height="184" fill="none" stroke="#334" stroke-width="0.8"/>`;
@@ -256,7 +297,22 @@ const DAYS = ['화', '목', '주말'];
     <circle cx="${cx - 30}" cy="${cy - 30}" r="9" fill="#fff" stroke="#334"/><circle cx="${cx + 30}" cy="${cy - 30}" r="9" fill="#fff" stroke="#334"/>`;
   pages.push(page('사자 갈기 자르기', '가위로 싹둑싹둑! 곧은 선 자르기 첫 연습', `
     <ol class="steps"><li>가위 쥐기: 엄지는 위 구멍, "악어 입 벌려 — 닫아!"</li><li>바깥 네모는 어른이 오려 주고, 아이는 사자를 색칠해요.</li><li>✂ 점선을 따라 바깥에서 얼굴 쪽으로 잘라요. 얼굴 앞에서 멈춰요!</li><li>갈기를 손가락으로 말아 올리면 복슬복슬 사자 완성.</li></ol>
-    <svg class="bigsvg" viewBox="0 0 180 200" preserveAspectRatio="xMidYMid meet">${s}</svg>`, '오늘 다 못 자르면 주말에 이어서 해요'));
+    <svg class="bigsvg" viewBox="0 0 180 200" preserveAspectRatio="xMidYMid meet">${s}</svg>`, '오늘 다 못 자르면 다음 날 이어서 해요'));
+}
+
+{
+  /* 수 — 눈사람 찾기 (같은 그림 찾기 + 세기) */
+  const pool = ['🎄', '❄️', '🧤', '🎁', '🧣', '⭐'];
+  const R = rng(11), items = [];
+  for (let i = 0; i < 30; i++) items.push(i < 7 ? '⛄' : pool[Math.floor(R() * pool.length)]);
+  const grid = shuffle(items, 23);
+  pages.push(page('눈사람을 찾아요', '⛄ 눈사람만 모두 찾아 ○ 하고, 몇 개인지 세어요', `
+    <p class="note">한 줄씩 손가락으로 짚으며 왼쪽에서 오른쪽으로 찾아요. 찾은 눈사람에 ○!</p>
+    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:3mm;flex:1;min-height:0">${
+      grid.map(e => `<div style="border:1.3px dashed #c9d2dc;border-radius:2mm;display:flex;align-items:center;justify-content:center;font-size:30pt">${e}</div>`).join('')}</div>
+    <div class="sect" style="margin-top:5mm">⛄ 눈사람은 모두 몇 개?</div>
+    <div class="cells" style="--cell:24mm;gap:4mm;align-items:center">${emoCell('⛄', 'model')}<span class="op">=</span>${cell('')}<span style="font-size:13pt;margin-left:2mm">개</span></div>`,
+    '다 센 다음 "그래서 모두 몇 개?" 한 번 더 물어봐 주세요'));
 }
 {
 /* 미로 만들기: 깊이 우선 탐색, 씨앗 고정 */
@@ -288,6 +344,51 @@ if (0) pages.push(page('① 미로 2', '🐶 강아지가 🦴 뼈다귀를 찾�
 
   pages.push(page('눈사람 미로', '⛄ 눈사람이 🥕 당근 코를 찾으러 가요. 손가락으로 먼저, 그다음 연필로!', maze(5, 7, 5, '⛄', '🥕'), '막히면 돌아 나와서 다른 길로 가 봐요'));
 }
+
+{
+  /* 목 — 장갑 짝 찾기 (선 잇기) */
+  const ms = [['#e8618c', 'stripe'], ['#3b82f6', 'dot'], ['#f59e0b', 'star'], ['#22a06b', 'heart'], ['#8b5cf6', 'zig']];
+  const right = shuffle(ms.map((_, i) => i), 9);
+  let s = '';
+  ms.forEach(([c, pat], i) => {
+    const y = 6 + i * 38;
+    s += mitten(18, y, 0.75, c, pat) + `<circle cx="58" cy="${y + 16}" r="2.6" fill="#334"/>`;
+  });
+  right.forEach((k, i) => {
+    const y = 6 + i * 38, [c, pat] = ms[k];
+    s += `<circle cx="122" cy="${y + 16}" r="2.6" fill="#334"/><g transform="translate(300 0) scale(-1 1)">${mitten(148, y, 0.75, c, pat)}</g>`;
+  });
+  pages.push(page('장갑 짝 찾기', '왼손 장갑과 오른손 장갑! 똑같은 무늬끼리 ● 와 ● 를 선으로 이어요', `
+    <p class="note">색이 같은지, 무늬가 같은지 둘 다 살펴봐요. 손가락으로 먼저 이어 보고 연필로 그어요.</p>
+    <svg class="bigsvg" viewBox="0 0 180 196" preserveAspectRatio="xMidYMid meet">${s}</svg>`, '짝을 다 찾으면 장갑에 좋아하는 색을 더 칠해도 좋아요'));
+}
+{
+  /* 금 — 자동차 길 자르기 (긴 곧은 선) */
+  const ys = [40, 80, 120, 160, 200];
+  const bands = ['#fde2e4', '#fff1c1', '#d8f3dc', '#dbeafe', '#ede9fe', '#fde2e4'];
+  let s = '';
+  bands.forEach((c, i) => { const y0 = i ? ys[i - 1] : 4, y1 = ys[i] || 236; s += `<rect x="0" y="${y0}" width="180" height="${y1 - y0}" fill="${c}"/>`; });
+  ys.forEach((y, i) => {
+    s += `<path d="M0 ${y} H180" stroke="#6b7785" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <text x="4" y="${y - 5}" font-size="13">✂</text><text x="14" y="${y - 4}" font-size="15">${['🚗', '🚌', '🚒', '🚓', '🚕'][i]}</text>
+      <text x="166" y="${y - 4}" font-size="15">${['🏠', '🏫', '🚉', '🏥', '🏪'][i]}</text>`;
+  });
+  pages.push(page('자동차 길 자르기', '✂ 가위 자동차가 점선 길을 따라 끝까지 달려요', `
+    <ol class="steps"><li>종이 왼쪽 끝 ✂ 에서 시작해 점선을 따라 오른쪽 끝까지 잘라요. "부릉부릉~ 도착!"</li><li>가위는 앞으로, 종이 잡은 손은 엄지가 위로. 종이를 돌리지 않고 곧게 가요.</li><li>잘라 낸 띠 길은 주말 「종이 고리 사슬」에 함께 써도 좋아요.</li></ol>
+    <svg class="bigsvg" viewBox="0 0 180 236" preserveAspectRatio="xMidYMid meet">${s}</svg>`, '어제보다 긴 선이에요. 중간에 쉬었다 가도 괜찮아요'));
+}
+{
+  /* 금 — 손가락 도장 눈 */
+  let s = `<rect x="0" y="0" width="180" height="200" fill="#eef4fb"/><path d="M0 160 Q45 148 90 158 T180 154 V200 H0 Z" fill="#fff" stroke="#334" stroke-width="0.8"/>
+    <path d="M18 160 V112 H70 V160 Z" fill="#fff" stroke="#334" stroke-width="1"/><path d="M12 114 L44 84 L76 114 Z" fill="#fff" stroke="#334" stroke-width="1"/>
+    <rect x="38" y="132" width="13" height="28" fill="#fff" stroke="#334"/><rect x="24" y="122" width="10" height="10" fill="#fff" stroke="#334"/><rect x="55" y="122" width="10" height="10" fill="#fff" stroke="#334"/>
+    <path d="M135 158 V146" stroke="#334" stroke-width="3"/><path d="M135 70 L112 108 H158 Z M135 92 L106 132 H164 Z M135 112 L102 150 H168 Z" fill="#fff" stroke="#334" stroke-width="1"/>`;
+  const R = rng(5);
+  for (let i = 0; i < 10; i++) { const x = 10 + R() * 160, y = 10 + R() * 58; s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="none" stroke="#aab3bd" stroke-width="0.7" stroke-dasharray="1.5 1.2"/>`; }
+  pages.push(page('손가락 도장 눈', '하얀 물감(또는 면봉)으로 콕콕! 하늘에 눈을 내려요', `
+    <ol class="steps"><li>하늘의 점선 동그라미 10개에 손가락 도장을 콕 찍어요. "하나, 둘, 셋…" 세면서!</li><li>지붕과 나무 위에도 눈을 쌓아 주세요. 면봉으로 작게, 손가락으로 크게.</li><li>마르면 집과 나무를 색칠해요.</li></ol>
+    <svg class="bigsvg" viewBox="0 0 180 200" preserveAspectRatio="xMidYMid meet">${s}</svg>`, '하얀 물감이 없으면 흰 색연필이나 솜을 붙여도 돼요'));
+}
 {
   const strips = [['#fde2e4', 'ㅏ ㅓ ㅏ ㅓ ㅏ ㅓ'], ['#fff1c1', '1 2 3 4 5'], ['#d8f3dc', 'A B C D E'], ['#dbeafe', '─ │ ╲ ○ ─ │'],
                   ['#ede9fe', 'ㅏ ㅓ ㅏ ㅓ ㅏ ㅓ'], ['#fde2e4', '5 4 3 2 1'], ['#fff1c1', 'A B C D E'], ['#d8f3dc', '⭐ ❄️ 🎄 🎁 🔔']];
@@ -295,6 +396,22 @@ if (0) pages.push(page('① 미로 2', '🐶 강아지가 🦴 뼈다귀를 찾�
     <ol class="steps"><li>띠마다 회색 글자·숫자를 따라 쓰고, 빈 곳에 그림을 그려요.</li><li>✂ 점선을 따라 곧게 잘라 띠 8개를 만들어요.</li><li>띠를 동그랗게 말아 풀로 붙이고, 다음 띠를 고리에 끼워 붙여요.</li></ol>
     <div style="border-top:1.6px dashed #6b7785">${strips.map(([c, t]) => `<div style="height:24mm;background:${c};border-bottom:1.6px dashed #6b7785;display:flex;align-items:center;justify-content:center;font-size:24pt;font-weight:700;color:#b9c0c8;letter-spacing:4mm">${t}</div>`).join('')}</div>`,
     '완성한 사슬로 이번 주에 배운 것을 거실에 걸어 두어요'));
+}
+
+{
+  /* 주말 — 털모자 줄무늬 색칠 */
+  const bands = [[150, 132], [132, 114], [114, 96], [96, 78], [78, 60]];
+  const hint = ['#e8618c', '#f59e0b', '#e8618c', '#f59e0b', '#e8618c'];
+  let s = `<defs><clipPath id="hat"><path d="M30 150 Q30 40 100 40 Q170 40 170 150 Z"/></clipPath></defs><g clip-path="url(#hat)">`;
+  bands.forEach(([a, b]) => s += `<rect x="20" y="${b}" width="160" height="${a - b}" fill="#fff" stroke="#334" stroke-width="0.8"/>`);
+  s += `<rect x="20" y="30" width="160" height="30" fill="#fff" stroke="#334" stroke-width="0.8"/></g>
+    <path d="M30 150 Q30 40 100 40 Q170 40 170 150 Z" fill="none" stroke="#334" stroke-width="1.2"/>
+    <circle cx="100" cy="32" r="14" fill="#fff" stroke="#334" stroke-width="1.2"/>
+    <rect x="22" y="150" width="156" height="28" rx="6" fill="#fff" stroke="#334" stroke-width="1.2"/>`;
+  bands.forEach(([a, b], i) => s += `<circle cx="${i % 2 ? 182 : 18}" cy="${(a + b) / 2}" r="4" fill="${hint[i]}"/>`);
+  pages.push(page('따뜻한 털모자', '줄마다 옆의 ● 색으로 칠해요. 선 안에 쏙!', `
+    <p class="note">줄 하나를 다 칠하고 다음 줄로 가요. 방울과 아래 띠는 좋아하는 색으로!</p>
+    <svg class="bigsvg" viewBox="0 0 200 186" preserveAspectRatio="xMidYMid meet">${s}</svg>`, '색칠한 모자를 오려서 종이 고리 사슬에 걸어도 예뻐요'));
 }
 
 document.getElementById('book').innerHTML = pages.map((p, d) =>
