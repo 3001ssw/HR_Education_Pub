@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>놀이 4주차</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #222;
+    --trace: #c3c8cf;
+    --line: #8fa3b8;
+    --guide: #dfe5ec;
+    --accent: #e8618c;
+    --soft: #fdf3f6;
+    --bg: #e9ecef;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+
+  /* ---------- 화면용 도구 막대 ---------- */
+  .toolbar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 10px 16px; background: #fff; border-bottom: 1px solid #ccd;
+    font-size: 14px;
+  }
+  .toolbar button {
+    font: inherit; font-weight: 700; padding: 8px 16px; border-radius: 8px;
+    border: 0; background: var(--accent); color: #fff; cursor: pointer;
+  }
+  .toolbar .tip { color: #667; }
+
+  /* ---------- A4 한 장 ---------- */
+  @page { size: A4; margin: 0; }
+  .page {
+    width: 210mm; height: 297mm;
+    margin: 16px auto; padding: 12mm 13mm 10mm;
+    background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.15);
+    display: flex; flex-direction: column;
+    overflow: hidden; position: relative;
+  }
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none; }
+    .page { margin: 0; box-shadow: none; break-after: page; zoom: 1 !important; }
+    .page:last-child { break-after: auto; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+  .head {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 2px solid var(--accent); padding-bottom: 3mm; margin-bottom: 4mm;
+  }
+  .head h1 { margin: 0; font-size: 22pt; line-height: 1.1; }
+  .head h1 small { display: block; font-size: 10.5pt; font-weight: 400; color: #556; margin-top: 1.5mm; }
+  .head .who { font-size: 11pt; color: #334; text-align: right; white-space: nowrap; }
+  .head .who span { display: inline-block; min-width: 24mm; border-bottom: 1px solid #99a; margin-left: 1mm; }
+  .stars { font-size: 16pt; letter-spacing: 1mm; color: #f2c230; }
+  .foot { margin-top: auto; font-size: 9.5pt; color: #667; text-align: center; padding-top: 2mm; }
+
+  /* ---------- 글자 칸 ---------- */
+  .rows { display: flex; flex-direction: column; gap: var(--rowgap, 4mm); }
+  .row { display: flex; flex-direction: column; gap: 1.2mm; }
+  .cap { font-size: 10.5pt; color: #445; }
+  .cap b { color: var(--accent); font-size: 12pt; margin-right: 1.5mm; }
+  .cells { display: flex; gap: 2mm; align-items: center; }
+  .cell {
+    width: var(--cell); height: var(--cell); flex: none;
+    border: 1.3px solid var(--line); border-radius: 1.5mm; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    font-size: calc(var(--cell) * 0.72); line-height: 1;
+  }
+  .cell::before, .cell::after { content: ""; position: absolute; pointer-events: none; }
+  .cell::before { left: 50%; top: 0; bottom: 0; border-left: 1px dashed var(--guide); }
+  .cell::after  { top: 50%; left: 0; right: 0; border-top: 1px dashed var(--guide); }
+  .cell span { position: relative; z-index: 1; }
+  .cell.model { border-color: var(--accent); background: var(--soft); }
+  .cell.model span { color: var(--ink); font-weight: 700; }
+  .cell.trace span { color: var(--trace); }
+  .cell.pic {
+    border-style: dashed; border-color: #c9d2dc; flex-direction: column; gap: 0.5mm;
+    font-size: calc(var(--cell) * 0.42);
+  }
+  .cell.pic::before, .cell.pic::after { display: none; }
+  .cell.pic small { font-size: 9pt; color: #445; font-weight: 700; }
+  .wordgap { width: 1mm; flex: none; }
+
+  /* ---------- 선 긋기 ---------- */
+  .lines { display: flex; flex-direction: column; gap: 2mm; }
+  .lines .cap { margin-bottom: 0.5mm; }
+  .lines svg { width: 100%; height: 22mm; display: block; }
+
+  /* ---------- 이름 ---------- */
+  .bigname { display: flex; gap: 8mm; justify-content: center; margin: 1mm 0 5mm; }
+  .bigname .one { display: flex; flex-direction: column; align-items: center; gap: 2mm; }
+  .bigname .cap { max-width: 70mm; text-align: center; }
+
+  /* ---------- 안내 / 체크표 ---------- */
+  .guide h2 { font-size: 14pt; margin: 4mm 0 2mm; color: var(--accent); }
+  .guide ol, .guide ul { margin: 0; padding-left: 6mm; font-size: 11pt; line-height: 1.75; }
+  .check { width: 100%; border-collapse: collapse; font-size: 11pt; margin-top: 1mm; }
+  .check th, .check td { border: 1px solid #b8c2cc; height: 10.5mm; padding: 0 2mm; }
+  .check th { background: var(--soft); height: 8mm; }
+  .check td.num { text-align: center; color: #556; width: 10mm; }
+
+  /* ---------- 수학·영어·놀이 공통 ---------- */
+  .emo { font-size: calc(var(--cell) * 0.62); }
+  .cell.emo::before, .cell.emo::after { display: none; }
+  .cell.emo.model { background: var(--soft); }
+  .cell.choice { width: 18mm; height: 18mm; border-style: dashed; font-size: 11mm; }
+  .cell.choice::before, .cell.choice::after { display: none; }
+  .op { font-size: 20pt; font-weight: 700; color: #556; flex: none; width: 8mm; text-align: center; }
+  .box {
+    border: 1.3px dashed #b9c4cf; border-radius: 2mm; display: flex; flex-wrap: wrap;
+    align-content: center; justify-content: center; gap: 1mm 2mm; padding: 1.5mm;
+    font-size: 22pt; line-height: 1.1; height: var(--cell); flex: none;
+  }
+  .box .n { width: 100%; text-align: center; font-size: 10pt; color: #667; }
+  .note { font-size: 10.5pt; color: #445; margin: -1mm 0 3mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; flex: 1; min-height: 0; }
+  .grid2 > div { display: flex; flex-direction: column; align-items: center; gap: 1mm; border: 1px solid #e3e8ee; border-radius: 2mm; padding: 2mm; min-height: 0; }
+  .grid2 svg { width: 100%; flex: 1; min-height: 0; }
+  .bigsvg { width: 100%; flex: 1; min-height: 0; display: block; }
+
+  .day { display: inline-block; font-size: 11pt; font-weight: 700; background: var(--accent); color: #fff;
+         border-radius: 3mm; padding: 0.6mm 2.6mm; margin-right: 2.5mm; vertical-align: middle; position: relative; top: -1mm; }
+  .cell.cut { border: 1.6px dashed #6b7785; border-radius: 0; }
+  .cell.paste { background: #f3f6f9; border-color: #c9d2dc; }
+  .cell.paste span { color: #b7c0ca; font-size: 11pt; }
+  .circ { width: 15mm; height: 15mm; border: 1.5px solid #8fa3b8; border-radius: 50%; flex: none; }
+  .wlabel { width: 42mm; font-size: 18pt; font-weight: 700; text-align: center; flex: none; letter-spacing: 1mm; }
+  .steps { font-size: 11pt; color: #334; line-height: 1.7; margin: 0 0 3mm; padding-left: 6mm; }
+  .sect { font-size: 12pt; font-weight: 700; color: var(--accent); margin: 3mm 0 2mm; }
+  .pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+  .pick > div { border: 1.3px dashed #c9d2dc; border-radius: 2mm; text-align: center; padding: 2mm 0; font-size: 26pt; line-height: 1.2; }
+  .pick small { display: block; font-size: 11pt; color: #445; font-weight: 700; }
+  .twin { display: flex; justify-content: space-around; }
+  .pairbox { display: flex; justify-content: space-between; padding: 2mm 6mm; font-size: 24pt; line-height: 1.35; }
+  .pairbox .col { display: flex; flex-direction: column; }
+  .pairbox .col span::after { content: ' •'; color: #334; }
+  .pairbox .col.r span::after { content: ''; } .pairbox .col.r span::before { content: '• '; color: #334; }
+  .ox { font-size: 11pt; color: #445; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button type="button" onclick="window.print()">🖨️ 인쇄하기</button>
+  <span class="tip">A4 · 여백 없음(또는 기본) · 배율 100%로 인쇄하세요. 원하는 장만 골라 인쇄해도 됩니다.</span>
+</div>
+
+<main id="book"></main>
+
+<script>
+/* ---------- 칸 만들기 ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cell = (t, kind) => `<div class="cell ${kind || ''}"><span>${t ? esc(t) : ''}</span></div>`;
+
+function page(title, sub, body, foot, opts = {}) {
+  const who = opts.noName ? '' :
+    `<div class="who">날짜 <span></span><br><span class="stars">☆☆☆</span></div>`;
+  return `<section class="page" style="--cell:${opts.cell || '28mm'};--rowgap:${opts.rowgap || '4mm'}">
+    <div class="head"><h1>${title}<small>${sub}</small></h1>${who}</div>
+    ${body}
+    <div class="foot">${foot || '칸에서 삐져나가도 괜찮아요. 끝까지 해 보면 ⭐ 하나!'}</div>
+  </section>`;
+}
+
+/* 한 글자 줄: 본보기 1 + 따라쓰기 3 + 빈칸 2 */
+function letterRow(ch, cap, n = 6, trace = 3) {
+  let c = cell(ch, 'model');
+  for (let i = 0; i < trace; i++) c += cell(ch, 'trace');
+  for (let i = 1 + trace; i < n; i++) c += cell('');
+  return `<div class="row"><div class="cap"><b>${esc(ch)}</b>${cap}</div><div class="cells">${c}</div></div>`;
+}
+
+/* 낱말 줄: 그림칸 + (낱말 따라쓰기 … 빈칸) 6칸 */
+function wordRow(word, emoji, slots = 6) {
+  const chars = [...word];
+  const copies = Math.max(1, Math.floor(slots / chars.length));
+  const trace = Math.ceil(copies / 2);
+  let c = `<div class="cell pic">${emoji}<small>${esc(word)}</small></div><div class="wordgap"></div>`;
+  for (let k = 0; k < copies; k++) {
+    chars.forEach(ch => c += cell(k < trace ? ch : '', k < trace ? 'trace' : ''));
+    if (k < copies - 1 && chars.length > 1) c += '<div class="wordgap"></div>';
+  }
+  return `<div class="row"><div class="cells">${c}</div></div>`;
+}
+
+
+const pages = [];
+const blank = n => Array.from({length: n}, () => cell('')).join('');
+const emoCell = (e, kind = '') => `<div class="cell emo ${kind}"><span>${e}</span></div>`;
+
+/* 부모님 안내 + 체크표 */
+function guidePage(title, steps, order) {
+  return page(title, '부모님 안내 · 체크표 (이 장은 한 번만 인쇄)', `
+  <div class="guide">
+    <h2>이렇게 해요</h2>
+    <ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    <h2>순서</h2>
+    <ul><li>${order}</li>
+      <li>같은 장을 여러 번 인쇄해서 반복해도 좋아요. 인쇄할 때 <b>배율 100%</b>로 해 주세요.</li></ul>
+    <h2>체크표</h2>
+    <table class="check">
+      <tr><th style="width:10mm">#</th><th style="width:30mm">날짜</th><th>한 장</th><th style="width:22mm">⭐</th><th>한마디</th></tr>
+      ${Array.from({length: 12}, (_, i) => `<tr><td class="num">${i + 1}</td><td></td><td></td><td></td><td></td></tr>`).join('')}
+    </table>
+  </div>`, '', { noName: true });
+}
+
+/* 간단한 난수 (인쇄할 때마다 같은 모양이 나오게 씨앗 고정) */
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+
+const cut = (t = '') => `<div class="cell cut"><span>${t}</span></div>`;
+const paste = (t = '풀') => `<div class="cell paste"><span>${t}</span></div>`;
+const blankRows = (n, k = 6) => Array.from({length: n}, () => `<div class="row"><div class="cells">${blank(k)}</div></div>`).join('');
+const pick = items => `<div class="pick">${items.map(([w, e]) => `<div>${e}<small>${w}</small></div>`).join('')}</div>`;
+function shuffle(a, seed) { const R = rng(seed), b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+function outline(t, size = 40) {
+  return `<svg viewBox="0 0 100 100" style="width:${size}mm;height:${size}mm;flex:none"><text x="50" y="84" font-size="92" text-anchor="middle"
+    fill="none" stroke="#333" stroke-width="1.4" font-family="Noto Sans KR, sans-serif" font-weight="700">${t}</text></svg>`;
+}
+function dice(n, size = 30) {
+  const P = {1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[25, 25], [50, 50], [75, 75]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]],
+             5: [[25, 25], [75, 25], [50, 50], [25, 75], [75, 75]]}[n];
+  return `<svg viewBox="0 0 100 100" style="width:${size}mm;height:${size}mm;flex:none"><rect x="3" y="3" width="94" height="94" rx="12" fill="#fff" stroke="#8fa3b8" stroke-width="2.5"/>
+    ${P.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#334"/>`).join('')}</svg>`;
+}
+/* ---------- 선 긋기 (SVG) ---------- */
+const W = 184, H = 25;          // mm 단위 viewBox
+const dash = 'stroke="#aab3bd" stroke-width="0.9" stroke-dasharray="2.2 1.8" fill="none" stroke-linecap="round"';
+const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#3bb273"/>`;
+function svg(inner) { return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`; }
+function series(n, fn) { let s = ''; const step = (W - 8) / n; for (let i = 0; i < n; i++) s += fn(6 + i * step + step / 2 - 5, i); return s; }
+
+const DAYS = ['화', '목', '주말'];
+
+/* 목표: 종이를 접어서 오리고, 오린 것으로 카드·장식을 만든다 */
+{
+  const s = `<rect x="10" y="6" width="150" height="150" fill="#fff" stroke="#556" stroke-width="0.9" stroke-dasharray="2.2 1.6"/>
+    <path d="M10 6 L160 156 M160 6 L10 156" stroke="#c3c8cf" stroke-width="0.6" stroke-dasharray="1 1.5"/>
+    <text x="85" y="166" font-size="6" text-anchor="middle" fill="#556">① 점선 네모 오리기 → ② 세모로 반 접기 → ③ 또 반 접기</text><text x="85" y="174" font-size="6" text-anchor="middle" fill="#556">④ 가장자리를 조금씩 오리기 → ⑤ 펼치기!</text>`;
+  const ex = `<svg viewBox="0 0 120 60" style="width:120mm;height:40mm"><path d="M10 50 L60 50 L35 10 Z" fill="#fff" stroke="#334"/>
+    <path d="M20 50 a5 5 0 0 1 10 0 M40 50 l5 -7 l5 7 M30 26 a4 4 0 0 1 6 -6" fill="none" stroke="#e8618c" stroke-width="1.2"/>
+    <text x="35" y="58" font-size="5" text-anchor="middle">접은 세모에 이렇게 그려서 오려요</text>
+    <g transform="translate(90 30)">${Array.from({length: 8}, (_, i) => `<path d="M0 0 L0 -22" stroke="#4f8fe8" stroke-width="2" transform="rotate(${i * 45})"/>`).join('')}<circle r="4" fill="#4f8fe8"/></g>
+    <text x="90" y="58" font-size="5" text-anchor="middle">펼치면 눈송이!</text></svg>`;
+  pages.push(page('종이 눈송이', '접어서 오리면 펼쳤을 때 모양이 여러 개로 늘어나요!', `
+    <svg viewBox="0 0 170 174" style="width:100%;height:150mm">${s}</svg>
+    <div style="display:flex;justify-content:center">${ex}</div>`, '두꺼운 부분은 어른이 잘라 주세요. 창문에 붙이면 겨울 장식!'));
+}
+{
+  const CUT = 'stroke="#556" stroke-width="0.8" stroke-dasharray="2.2 1.6" fill="none"';
+  const s = `<rect x="6" y="6" width="172" height="118" ${CUT}/>
+    <path d="M50 22 L78 74 L22 74 Z" fill="#fff" stroke="#334"/><rect x="44" y="74" width="12" height="12" fill="#fff" stroke="#334"/>
+    <path d="M50 12 l3 7 l7 0 l-6 4 l2 7 l-6 -4 l-6 4 l2 -7 l-6 -4 l7 0 z" fill="#fff" stroke="#334"/>
+    ${[[44, 48], [56, 60], [40, 66], [60, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fff" stroke="#334"/>`).join('')}
+    <text x="128" y="34" font-size="11" text-anchor="middle" fill="#c3c8cf" font-weight="700">메리</text><text x="128" y="52" font-size="11" text-anchor="middle" fill="#c3c8cf" font-weight="700">크리스마스</text>
+    <line x1="92" y1="72" x2="168" y2="72" stroke="#c9d2dc"/><line x1="92" y1="88" x2="168" y2="88" stroke="#c9d2dc"/><line x1="92" y1="104" x2="168" y2="104" stroke="#c9d2dc"/>
+    <text x="96" y="68" font-size="5" fill="#99a">받는 사람</text><text x="96" y="100" font-size="5" fill="#99a">보내는 사람: 내 이름</text>`;
+  pages.push(page('성탄 엽서', '트리를 꾸미고, 회색 글자를 따라 써서 고마운 사람에게 보내요', `
+    <ol class="steps"><li>트리와 별, 장식을 색칠해요.</li><li>회색 "메리 크리스마스"를 따라 쓰고, 받는 사람과 내 이름을 써요 (어른이 연하게 써 주면 따라 써요).</li><li>✂ 점선 네모를 곧게 오려서 두꺼운 종이에 붙이면 엽서 완성!</li></ol>
+    <svg viewBox="0 0 184 130" style="width:100%;height:130mm">${s}</svg>`, '할머니, 할아버지, 선생님께 드려요'));
+}
+{
+  const CUT = 'stroke="#556" stroke-width="0.8" stroke-dasharray="2.2 1.6" fill="none"';
+  const pats = [
+    (x, y) => `<path d="M${x - 22} ${y} h44 M${x - 22} ${y - 10} h44 M${x - 22} ${y + 10} h44" stroke="#99a" stroke-width="0.8"/>`,
+    (x, y) => [[-12, -10], [10, -6], [-4, 8], [14, 12], [-16, 14]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="3" fill="none" stroke="#99a"/>`).join(''),
+    (x, y) => `<path d="M${x - 22} ${y + 6} l7 -10 l7 10 l7 -10 l7 10 l7 -10 l7 10" fill="none" stroke="#99a"/>`,
+    (x, y) => `<path d="M${x} ${y - 14} l3 8 h8 l-6 5 l2 8 l-7 -5 l-7 5 l2 -8 l-6 -5 h8 z" fill="none" stroke="#99a"/>`,
+    (x, y) => `<path d="M${x - 20} ${y} q10 -12 20 0 t20 0" fill="none" stroke="#99a"/>`,
+    (x, y) => `<path d="M${x - 10} ${y - 10} l20 20 M${x + 10} ${y - 10} l-20 20" stroke="#99a"/>`];
+  let s = '';
+  pats.forEach((f, i) => { const x = 32 + (i % 3) * 60, y = 34 + Math.floor(i / 3) * 70;
+    s += `<circle cx="${x}" cy="${y}" r="29" ${CUT}/><circle cx="${x}" cy="${y}" r="26" fill="#fff" stroke="#334"/>${f(x, y)}<circle cx="${x}" cy="${y - 21}" r="1.8" fill="#fff" stroke="#e8618c"/>`; });
+  pages.push(page('트리 장식 동그라미', '동그라미 장식 6개를 꾸미고 오려서 트리나 창문에 걸어요', `
+    <ol class="steps"><li>무늬를 따라 그리고 알록달록 색칠해요.</li><li>✂ 바깥 점선 동그라미를 따라 오려요 (곡선 연습!).</li><li>분홍 점에 구멍을 뚫고 실이나 리본을 꿰어 걸어요 (구멍은 어른이).</li></ol>
+    <svg class="bigsvg" viewBox="0 0 184 140" preserveAspectRatio="xMidYMid meet">${s}</svg>`, '장식 뒤에 가족 이름을 써서 하나씩 나눠 가져요'));
+}
+
+document.getElementById('book').innerHTML = pages.map((p, d) =>
+  p.replace(/<h1>[①-⑳]?\s*/, `<h1><span class="day">${DAYS[d]}</span>`)).join('');
+function fit() {
+  const mm = 96 / 25.4, full = 210 * mm + 32;
+  const z = Math.min(1, window.innerWidth / full);
+  document.querySelectorAll('.page').forEach(p => p.style.zoom = z);
+}
+fit(); window.addEventListener('resize', fit);
+</script>
+</body>
+</html>
