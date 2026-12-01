@@ -242,7 +242,43 @@ const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#3bb273"/>`;
 function svg(inner) { return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`; }
 function series(n, fn) { let s = ''; const step = (W - 8) / n; for (let i = 0; i < n; i++) s += fn(6 + i * step + step / 2 - 5, i); return s; }
 
-const DAYS = ['화', '목', '주말'];
+/* ---------- 놀이 공통 도구 ---------- */
+const INK = 'fill="#fff" stroke="#334" stroke-width="1"';
+const CUTL = 'stroke="#556" stroke-width="0.9" stroke-dasharray="2.4 1.8" fill="none"';
+const FOLD = 'stroke="#e8618c" stroke-width="0.9" stroke-dasharray="1.2 1.6" fill="none"';
+const big = (vb, s) => `<svg class="bigsvg" viewBox="${vb}" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
+const ol = a => `<ol class="steps">${a.map(x => `<li>${x}</li>`).join('')}</ol>`;
+function mazeSVG(cols, rows, seed, start, goal) {
+  const R = rng(seed), seen = new Set(['0,0']), right = new Set(), down = new Set(), stack = [[0, 0]];
+  while (stack.length) {
+    const [x, y] = stack[stack.length - 1];
+    const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [x + dx, y + dy])
+      .filter(([a, b]) => a >= 0 && b >= 0 && a < cols && b < rows && !seen.has(a + ',' + b));
+    if (!nb.length) { stack.pop(); continue; }
+    const [a, b] = nb[Math.floor(R() * nb.length)];
+    if (a !== x) right.add(Math.min(a, x) + ',' + y); else down.add(x + ',' + Math.min(b, y));
+    seen.add(a + ',' + b); stack.push([a, b]);
+  }
+  const c = 10, w = cols * c, h = rows * c, st = 'stroke="#334" stroke-width="1.1" stroke-linecap="round"';
+  let s = `<rect x="0" y="0" width="${w}" height="${h}" fill="#fff"/><path d="M${c} 0 H${w} V${h} M${w - c} ${h} H0 V0" fill="none" ${st}/>`;
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    if (x < cols - 1 && !right.has(x + ',' + y)) s += `<path d="M${(x + 1) * c} ${y * c} V${(y + 1) * c}" ${st}/>`;
+    if (y < rows - 1 && !down.has(x + ',' + y)) s += `<path d="M${x * c} ${(y + 1) * c} H${(x + 1) * c}" ${st}/>`;
+  }
+  s += `<text x="${c / 2}" y="${c * 0.72}" font-size="${c * 0.62}" text-anchor="middle">${start}</text><text x="${w - c / 2}" y="${h - c * 0.28}" font-size="${c * 0.62}" text-anchor="middle">${goal}</text>`;
+  return big(`-2 -2 ${w + 4} ${h + 4}`, s);
+}
+function dotsSVG(pts) {
+  const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+  return `<svg viewBox="-6 0 112 100" preserveAspectRatio="xMidYMid meet" style="width:100%;flex:1;min-height:0">${pts.map(([x, y], i) => {
+    const d = Math.hypot(x - cx, y - cy) || 1, lx = x + (x - cx) / d * 6.5, ly = y + (y - cy) / d * 6.5 + 2;
+    return `<circle cx="${x}" cy="${y}" r="${i ? 1.5 : 2.2}" fill="${i ? '#334' : '#3bb273'}"/><text x="${lx}" y="${ly}" font-size="6" font-weight="700" text-anchor="middle" fill="#334">${i + 1}</text>`; }).join('')}</svg>`;
+}
+function wavePath(x0, x1, y, amp, step) { let d = `M${x0} ${y}`, k = 0; for (let x = x0; x < x1; x += step, k++) d += ` q${step / 2} ${k % 2 ? amp * 2 : -amp * 2} ${step} 0`; return d; }
+function zigPath(x0, x1, y, amp, step) { let d = `M${x0} ${y}`, k = 0; for (let x = x0; x < x1; x += step, k++) d += ` L${x + step} ${y + (k % 2 ? amp : -amp)}`; return d; }
+const order = titles => pages.sort((a, b) => titles.indexOf(a.match(/<h1>(.*?)<small>/)[1]) - titles.indexOf(b.match(/<h1>(.*?)<small>/)[1]));
+
+const DAYS = ['월', '화', '화', '수', '목', '목', '금', '금', '주말', '주말'];
 
 /* 목표: 곡선과 원을 따라 오린다 */
 {
@@ -272,6 +308,72 @@ const DAYS = ['화', '목', '주말'];
     <ol class="steps"><li>얼굴 동그라미에 표정을 그리고, 모자·목도리를 색칠해요.</li><li>✂ 점선 동그라미 3개를 곡선 따라 오려요. 모자·목도리는 곧은 선!</li><li>진한 색 도화지에 큰 → 중간 → 작은 순서로 붙이고, 모자·목도리·나뭇가지 팔을 붙여요.</li></ol>
     <svg class="bigsvg" viewBox="0 10 184 176" preserveAspectRatio="xMidYMid meet">${s}</svg>`, '크기 순서를 말해 봐요: 큰 것, 중간, 작은 것!'));
 }
+
+/* 목표: 곡선·원을 긋고 자른다 · 숫자 6~10 · 겨울 */
+{
+  const D = 'stroke="#8a96a3" stroke-width="1.3" stroke-dasharray="2.4 1.8" fill="none" stroke-linecap="round"';
+  let arch = 'M22 36'; for (let x = 22; x < 150; x += 21) arch += ' a10.5 10.5 0 0 1 21 0';
+  let loop = ''; for (let t = 0; t <= Math.PI * 12.2; t += 0.12) { const x = 22 + 3.4 * t - 7 * Math.sin(t), y = 88 - 7 * Math.cos(t) + 7; loop += (loop ? ' L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }
+  const circles = Array.from({length: 6}, (_, i) => `<circle cx="${32 + i * 24}" cy="134" r="9" ${D}/><circle cx="${32 + i * 24}" cy="125" r="1.8" fill="#3bb273"/>`).join('');
+  let sp = ''; for (let t = 0; t <= Math.PI * 6; t += 0.1) { const r = 2 + t * 1.45; sp += (sp ? ' L' : 'M') + (92 + r * Math.cos(t)).toFixed(1) + ' ' + (180 + r * Math.sin(t)).toFixed(1); }
+  const s = `<text x="2" y="40" font-size="12">🐰</text><path d="${arch}" ${D}/><circle cx="22" cy="36" r="2" fill="#3bb273"/><text x="160" y="40" font-size="12">🥕</text>
+    <text x="2" y="98" font-size="12">🐑</text><path d="${loop}" ${D}/><text x="160" y="98" font-size="12">🧶</text>
+    ${circles}<text x="60" y="186" font-size="12">🐌</text><path d="${sp}" ${D}/><circle cx="94" cy="180" r="2" fill="#3bb273"/>`;
+  pages.push(page('빙글빙글 곡선 긋기', '무지개 · 꼬불꼬불 · 동그라미 · 달팽이 집을 따라 그어요', `
+    <p class="note">초록 점에서 시작해요. 동그라미는 위에서 시작해 왼쪽으로 빙~ 돌아요. 달팽이 집은 가운데에서 밖으로!</p>
+    ${big('0 18 184 192', s)}`, '곡선을 잘 그으면 가위로 곡선 자르기도 쉬워져요'));
+}
+{
+  const cloud = 'M30 92 a22 22 0 0 1 6 -40 a28 28 0 0 1 48 -20 a26 26 0 0 1 46 6 a22 22 0 0 1 24 34 a18 18 0 0 1 -12 20 Z';
+  const flakes = [[30, 130], [92, 130], [154, 130], [30, 172], [92, 172], [154, 172]];
+  const s = `<path d="${cloud}" fill="#fff" stroke="#556" stroke-width="1.1" stroke-dasharray="2.4 1.8"/>
+    <circle cx="74" cy="66" r="3" fill="#334"/><circle cx="104" cy="66" r="3" fill="#334"/><path d="M80 76 q9 7 18 0" fill="none" stroke="#e8618c" stroke-width="1.2"/>
+    ${flakes.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="15" fill="#fff" stroke="#556" stroke-width="1" stroke-dasharray="2.2 1.6"/><text x="${x}" y="${y + 6}" font-size="16" text-anchor="middle" fill="#9cc3ea">❄</text>`).join('')}`;
+  pages.push(page('눈 구름 모빌', '몽실몽실 구름과 동그라미 눈송이를 오려 모빌을 만들어요', ol([
+    '구름에 표정을 더 그리고, 눈송이를 파랑·하늘색으로 칠해요.', '✂ 구름의 몽실몽실 곡선, 눈송이 동그라미를 따라 오려요. 종이 잡은 손이 조금씩 돌려요.', '구름 아래에 털실을 붙이고 눈송이를 매달면 모빌 완성!'])
+    + big('0 18 184 176', s), '창문이나 방문에 걸어 두어요'));
+}
+pages.push(page('썰매 미로', '🛷 썰매가 🎁 선물을 가지러 가요. 지난주보다 조금 더 길어요!', mazeSVG(7, 9, 31, '🛷', '🎁'), '막히면 돌아 나와서 다른 길로 가 봐요'));
+{
+  const bell = [[50, 12], [63, 20], [67, 40], [72, 62], [86, 78], [50, 78], [14, 78], [28, 62], [33, 40], [37, 20]];
+  const mit = [[30, 92], [70, 92], [70, 46], [65, 26], [50, 14], [35, 26], [30, 44], [16, 38], [12, 54], [30, 64]];
+  pages.push(page('점 잇기 1~10 (겨울)', '1부터 10까지 소리 내어 세며 이어요. 10에서 1로 돌아가요', `
+    <div class="grid2" style="grid-template-columns:1fr;grid-template-rows:1fr 1fr">${[['종', bell], ['장갑', mit]].map(([n, p]) => `<div>${dotsSVG(p)}<div class="cap">무엇이 될까요? 다 이으면 색칠!</div></div>`).join('')}</div>`, '6·7·8·9·10에서 천천히 — 이번 주에 배우는 숫자예요'));
+}
+{
+  const ex = `<path d="M50 14 v-8 M50 86 v8 M14 50 h-8 M86 50 h8 M24 24 l-6 -6 M76 24 l6 -6 M24 76 l-6 6 M76 76 l6 6" stroke="#c3c8cf" stroke-width="2.5" stroke-linecap="round"/>`;
+  const cell3 = (i) => `<div style="border:1px solid #e3e8ee;border-radius:2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2mm">
+    <svg viewBox="0 0 100 100" style="width:44mm;height:44mm"><circle cx="50" cy="50" r="30" fill="#fff" stroke="#334" stroke-width="1.6"/>${i ? '' : ex}</svg>
+    <div style="font-size:11pt;color:#445;margin-top:1mm">${i ? '이건 무엇?' : '보기: 해 ☀️'}</div></div>`;
+  pages.push(page('동그라미가 변신해요', '동그라미에 그림을 더해서 무엇이든 만들어 봐요', `
+    <p class="note">공, 얼굴, 시계, 눈사람, 사과, 바퀴… 정답은 없어요. 다 그리면 무엇인지 말해 주세요 (어른이 아래에 적어 줘요).</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4mm;flex:1;min-height:0">${Array.from({length: 9}, (_, i) => cell3(i)).join('')}</div>`, '생각나는 대로 마음껏!'));
+}
+{
+  let wv = 'M90 8'; for (let y = 8; y < 196; y += 24) wv += ' q8 6 0 12 t0 12';
+  let wh = 'M6 100'; for (let x = 6; x < 174; x += 24) wh += ' q6 -8 12 0 t12 0';
+  const s = `<rect x="6" y="8" width="168" height="188" fill="#fff" stroke="#334" stroke-width="1"/>
+    <ellipse cx="90" cy="112" rx="50" ry="68" fill="#fff" stroke="#334" stroke-width="1.4"/><ellipse cx="90" cy="124" rx="32" ry="50" fill="#fff" stroke="#334" stroke-width="1"/>
+    <circle cx="74" cy="76" r="5" fill="#334"/><circle cx="106" cy="76" r="5" fill="#334"/><path d="M82 88 L98 88 L90 98 Z" fill="#fff" stroke="#334"/>
+    <path d="M40 110 q-20 20 -8 44 M140 110 q20 20 8 44" fill="none" stroke="#334" stroke-width="1.4"/><path d="M66 178 q-10 6 0 10 h18 q6 -4 0 -10 Z M96 178 q-6 6 0 10 h18 q10 -4 0 -10 Z" fill="#fff" stroke="#334"/>
+    <path d="${wv}" stroke="#e8618c" stroke-width="1.1" stroke-dasharray="2.4 1.8" fill="none"/><path d="${wh}" stroke="#e8618c" stroke-width="1.1" stroke-dasharray="2.4 1.8" fill="none"/>`;
+  pages.push(page('펭귄 퍼즐', '펭귄을 색칠하고 분홍 물결선을 따라 4조각으로 잘라요', ol([
+    '펭귄의 등은 검정·파랑, 배는 하양으로 두고 부리·발은 주황으로 칠해요.', '✂ 분홍 물결선을 따라 4조각으로 잘라요 (곡선 연습!).', '조각을 섞었다가 다시 맞춰요. 다 맞추면 도화지에 붙여도 좋아요.'])
+    + big('0 4 180 196', s), '조각을 하나 숨기고 "어디가 없어졌지?" 놀이도 해 봐요'));
+}
+{
+  const s = `<circle cx="48" cy="52" r="34" fill="none" ${CUTL.replace('fill="none"', '')}/><circle cx="48" cy="52" r="30" fill="#fff" stroke="#334"/>
+    <ellipse cx="48" cy="60" rx="20" ry="18" fill="#fff" stroke="#334"/><circle cx="38" cy="44" r="3.5" fill="#334"/><circle cx="58" cy="44" r="3.5" fill="#334"/><path d="M43 52 L53 52 L48 59 Z" fill="#f59e0b" stroke="#334" stroke-width="0.6"/>
+    <circle cx="136" cy="52" r="34" fill="none" ${CUTL.replace('fill="none"', '')}/><circle cx="114" cy="28" r="9" fill="#fff" stroke="#334"/><circle cx="158" cy="28" r="9" fill="#fff" stroke="#334"/><circle cx="136" cy="52" r="30" fill="#fff" stroke="#334"/>
+    <circle cx="126" cy="46" r="3.5" fill="#334"/><circle cx="146" cy="46" r="3.5" fill="#334"/><ellipse cx="136" cy="60" rx="9" ry="7" fill="#fff" stroke="#334"/><ellipse cx="136" cy="57" rx="4" ry="2.6" fill="#334"/>
+    <text x="48" y="100" font-size="7" text-anchor="middle" fill="#556">펭귄</text><text x="136" y="100" font-size="7" text-anchor="middle" fill="#556">북극곰</text>
+    ${[118, 146].map(y => `<rect x="12" y="${y}" width="72" height="18" fill="#f3f6f9" ${CUTL.replace('fill="none"', '')}/><rect x="100" y="${y}" width="72" height="18" fill="#f3f6f9" ${CUTL.replace('fill="none"', '')}/>`).join('')}
+    <text x="92" y="180" font-size="6.5" text-anchor="middle" fill="#99a">띠는 손가락에 감아 고리를 만들어요 (남는 띠는 여분)</text>`;
+  pages.push(page('손가락 인형', '펭귄과 북극곰을 오려 손가락 인형을 만들어요', ol([
+    '얼굴을 색칠해요. 북극곰 귀까지 동그랗게!', '✂ 얼굴은 동그라미 곡선, 띠는 곧은 선을 따라 오려요.', '띠를 손가락에 맞게 말아 테이프로 붙이고, 얼굴을 붙이면 완성. "안녕, 나는 펭귄이야!"'])
+    + big('0 14 184 172', s), '두 인형이 서로 인사하는 이야기를 만들어 봐요'));
+}
+order(['빙글빙글 곡선 긋기', '빙글빙글 뱀 자르기', '눈 구름 모빌', '썰매 미로', '겨울 그림 찾기', '점 잇기 1~10 (겨울)', '동그라미가 변신해요', '펭귄 퍼즐', '눈사람 만들기', '손가락 인형']);
 
 document.getElementById('book').innerHTML = pages.map((p, d) =>
   p.replace(/<h1>[①-⑳]?\s*/, `<h1><span class="day">${DAYS[d]}</span>`)).join('');
