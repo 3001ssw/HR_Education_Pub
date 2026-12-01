@@ -333,7 +333,7 @@ pages.push(page('고양이 얼굴 접기', '강아지와 비슷해요. 이번엔
     <p class="note">색칠된 칸을 손가락으로 짚으며 "빨강, 노랑, 빨강, 노랑…" 소리 내어 읽고, 다음 색을 맞혀요.</p>
     ${big('0 6 190 190', s)}`, '마지막 목도리는 나만의 규칙을 만들어도 좋아요'));
 }
-pages.push(page('해돋이 미로', '🐣 병아리가 🌅 새해 해를 보러 가요. 길을 따라 선을 그어요', mazeSVG(7, 9, 101, '🐣', '🌅'), '손가락으로 먼저 길을 찾아 봐요'));
+pages.push(page('해돋이 미로', '🐣 병아리가 🌅 새해 해를 보러 가요. 길을 따라 선을 그어요', mazeSVG(12, 16, 101, '🐣', '🌅'), '손가락으로 먼저 길을 찾아 봐요'));
 {
   const sectors = (cx, cy, r, n) => Array.from({length: n}, (_, i) => { const t = i * 2 * Math.PI / n; return `<path d="M${cx} ${cy} L${(cx + r * Math.cos(t)).toFixed(1)} ${(cy + r * Math.sin(t)).toFixed(1)}" stroke="#334" stroke-width="0.8"/>`; }).join('');
   let sp = ''; for (let t = 0; t <= Math.PI * 6; t += 0.1) { const r = 3 + t * 2.1; sp += (sp ? ' L' : 'M') + (136 + r * Math.cos(t)).toFixed(1) + ' ' + (60 + r * Math.sin(t)).toFixed(1); }
