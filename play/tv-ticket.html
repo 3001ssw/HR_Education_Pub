@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TV 티켓</title>
+<title>영상 티켓</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
@@ -109,25 +109,6 @@
   .ticket .t2 svg { width: 9mm; height: 9mm; }
   .ticket .t3 { font-size: 8.5pt; color: #667; }
 
-  /* ---------- 놀이 바꾸기권 ---------- */
-  .swaps { display: grid; grid-template-columns: repeat(2, 84mm); grid-auto-rows: 52mm;
-           gap: 6mm 8mm; justify-content: center; margin-top: 2mm; }
-  .swap {
-    border: 1.6px dashed #6b7785; position: relative; padding: 2.5mm;
-  }
-  .swap::before { content: "✂"; position: absolute; top: -3.6mm; left: 3mm; font-size: 10pt; color: #6b7785; background: #fff; padding: 0 0.6mm; }
-  .swap .in {
-    height: 100%; border-radius: 3mm; border: 2px solid var(--blue); background: var(--sky);
-    display: flex; align-items: center; gap: 3mm; padding: 2mm 4mm;
-  }
-  .swap .pic { width: 30mm; height: 30mm; flex: none; background: #fff; border-radius: 3mm;
-               display: flex; align-items: center; justify-content: center; font-size: 50pt; line-height: 1; }
-  .swap .pic.blank { border: 1.5px dashed #9fb3c8; font-size: 9pt; color: #8a9aab; text-align: center; padding: 2mm; }
-  .swap .txt { display: flex; flex-direction: column; gap: 1.5mm; }
-  .swap .k { font-size: 10pt; color: var(--blue); font-weight: 700; }
-  .swap .v { font-size: 17pt; font-weight: 700; line-height: 1.2; }
-  .swap .v.line { border-bottom: 1.5px solid #9fb3c8; height: 10mm; width: 38mm; }
-  .swap .s { font-size: 8.5pt; color: #667; }
 
   /* ---------- 부모님 안내 ---------- */
   .guide h2 { font-size: 13.5pt; margin: 3.5mm 0 1.5mm; color: var(--accent); }
@@ -151,13 +132,12 @@
 
 <script>
 /* ---------- 그림 ---------- */
-const TV = (c = '#e8618c') => `
+const VIDEO = (c = '#e8618c') => `
 <svg class="tv" viewBox="0 0 60 48" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M22 4 L30 11 L38 4"/>
-  <rect x="5" y="11" width="50" height="31" rx="5" fill="#fff"/>
-  <rect x="10" y="15" width="32" height="23" rx="3" fill="${c}" fill-opacity=".18"/>
-  <circle cx="48.5" cy="20" r="2.2"/><circle cx="48.5" cy="28" r="2.2"/>
-  <path d="M15 46 L18 42 M45 46 L42 42"/>
+  <rect x="4" y="5" width="52" height="38" rx="6" fill="#fff"/>
+  <rect x="9" y="10" width="42" height="28" rx="3" fill="${c}" fill-opacity=".18"/>
+  <circle cx="30" cy="24" r="9" fill="#fff" stroke="${c}"/>
+  <path d="M27 19.5 L35 24 L27 28.5 Z" fill="${c}" stroke="${c}"/>
 </svg>`;
 /* 30분 = 시계 반쪽 */
 const HALF = `
@@ -198,14 +178,14 @@ const slots = (label) => `<div class="slots">${[1,2,3].map(n =>
   `<div class="slot"><b>${n}</b>${label}</div>`).join('')}</div>`;
 
 /* ---------- 1. 약속 판 ---------- */
-const board = page('우리 집 TV 약속 판', '보고 싶은 날, 티켓 한 장을 아래로 옮겨요.',
+const board = page('우리 집 영상 약속 판', '보고 싶은 날, 티켓 한 장을 아래로 옮겨요.',
   `<div class="shelf left">
      <h2>🎫 이번 주 남은 티켓 <em>— 월요일마다 3장을 붙여요</em></h2>
      ${slots('티켓 붙이는 곳')}
    </div>
-   <div class="arrow"><b>⬇</b> TV를 볼 때 한 장을 떼어 아래로 옮겨요 <b>⬇</b></div>
+   <div class="arrow"><b>⬇</b> 영상을 볼 때 한 장을 떼어 아래로 옮겨요 <b>⬇</b></div>
    <div class="shelf used">
-     <h2>📺 다 본 티켓</h2>
+     <h2>✅ 다 본 티켓</h2>
      ${slots('다 본 티켓')}
    </div>
    <div class="rules">
@@ -219,35 +199,18 @@ const board = page('우리 집 TV 약속 판', '보고 싶은 날, 티켓 한 �
 /* ---------- 2. 티켓 ---------- */
 const colors = ['#e8618c', '#4a8fd6', '#3fae6a'];
 const ticket = (i) => `<div class="ticket"><div class="in" style="border-color:${colors[i % 3]}">
-    <div class="t1">TV 티켓</div>
-    ${TV(colors[i % 3])}
+    <div class="t1">영상 티켓</div>
+    ${VIDEO(colors[i % 3])}
     <div class="t2" style="color:${colors[i % 3]}">${HALF} 30분</div>
     <div class="t3">타이머가 울리면 끝!</div>
   </div></div>`;
-const tickets = page('TV 티켓 오리기', '점선을 따라 오리고, 화면에 좋아하는 그림을 그려 꾸며요.',
+const tickets = page('영상 티켓 오리기', '점선을 따라 오리고, 화면에 좋아하는 그림을 그려 꾸며요.',
   `<div class="tickets">${Array.from({ length: 9 }, (_, i) => ticket(i)).join('')}</div>`,
   '9장 = 3주 분량이에요. 티켓을 잃어버리거나 다 쓰면 이 장만 다시 인쇄하세요.', '오리기 ✂');
 
-/* ---------- 3. 놀이 바꾸기권 ---------- */
-const swapList = [
-  ['🎲', '보드게임 하기'], ['🖍️', '그림 그리기'], ['📚', '책 2권 읽기'], ['⚽', '밖에서 공놀이'],
-  ['🧩', '퍼즐 맞추기'], ['🍪', '같이 요리하기'], [null, ''], [null, ''],
-];
-const swap = ([emo, txt]) => `<div class="swap"><div class="in">
-    ${emo ? `<div class="pic">${emo}</div>` : `<div class="pic blank">하고 싶은<br>놀이를<br>그려요</div>`}
-    <div class="txt">
-      <div class="k">가족 놀이 고르기권</div>
-      ${txt ? `<div class="v">${txt}</div>` : `<div class="v line"></div>`}
-      <div class="s">남은 TV 티켓 1장과 바꿔요</div>
-    </div>
-  </div></div>`;
-const swaps = page('가족 놀이 고르기권', '주말까지 TV 티켓이 남으면, 남은 티켓 1장을 이 카드 1장으로 바꿔요.',
-  `<div class="swaps">${swapList.map(swap).join('')}</div>`,
-  '빈 카드 2장에는 아이가 하고 싶은 놀이를 직접 그리게 해 주세요.', '오리기 ✂');
-
-/* ---------- 4. 부모님 안내 ---------- */
+/* ---------- 3. 부모님 안내 ---------- */
 const weeks = ['1주', '2주', '3주', '4주'];
-const guide = page('TV 티켓 — 부모님 안내', '보는 횟수는 부모님이, 보는 날은 아이가 정하는 약속 놀이예요.',
+const guide = page('영상 티켓 — 부모님 안내', '보는 횟수는 부모님이, 보는 날은 아이가 정하는 약속 놀이예요.',
   `<div class="guide">
     <h2>준비</h2>
     <ol>
@@ -260,7 +223,7 @@ const guide = page('TV 티켓 — 부모님 안내', '보는 횟수는 부모님
       <li><b>월요일 아침</b>에 「남은 티켓」 칸에 3장을 붙입니다. 매주 똑같이 3장입니다.</li>
       <li>보고 싶은 날, 아이가 직접 티켓 한 장을 떼어 「다 본 티켓」 칸으로 옮기고 타이머를 켭니다.</li>
       <li>끝나기 5분 전에 "이제 5분 남았어" 하고 미리 알려 줍니다. 타이머가 울리면 아이가 직접 끕니다.</li>
-      <li>남은 티켓은 다음 주로 넘기지 않습니다. 일요일 저녁에 남은 티켓은 「가족 놀이 고르기권」으로 바꿔 줍니다.</li>
+      <li>남은 티켓은 다음 주로 넘기지 않습니다. 월요일 아침에 남은 티켓을 떼고 새로 3장을 붙입니다.</li>
     </ol>
     <h2>지켜 주세요</h2>
     <ul>
@@ -285,7 +248,7 @@ const guide = page('TV 티켓 — 부모님 안내', '보는 횟수는 부모님
   </div>`,
   '', '부모님용');
 
-document.getElementById('book').innerHTML = board + tickets + swaps + guide;
+document.getElementById('book').innerHTML = board + tickets + guide;
 </script>
 </body>
 </html>
