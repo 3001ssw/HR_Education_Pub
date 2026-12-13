@@ -242,6 +242,53 @@ const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#3bb273"/>`;
 function svg(inner) { return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`; }
 function series(n, fn) { let s = ''; const step = (W - 8) / n; for (let i = 0; i < n; i++) s += fn(6 + i * step + step / 2 - 5, i); return s; }
 
+/* 획순 그림: 획마다 색 화살표 + 번호 (①빨강 ②파랑 ③초록 ④주황). [경로, 번호 위치] */
+const STROKES = {
+  '6': [['M64 10 C40 22 26 48 28 68 C30 90 70 92 72 68 C74 48 46 44 34 58', [76, 8]]],
+  '7': [['M18 16 L80 16 L52 72', [4, 16]]],
+  '8': [['M70 24 C64 6 26 8 28 28 C30 46 72 48 72 70 C72 94 28 94 28 70 C28 50 64 44 68 34', [84, 20]]],
+  '9': [['M70 26 C62 6 24 8 26 32 C28 56 64 56 70 38', [84, 18]], ['M72 30 L72 78', [86, 44]]],
+  '10': [['M24 12 L24 78', [10, 12]], ['M68 10 C42 10 40 90 66 90 C92 90 92 22 74 12', [52, 2]]],
+  'ㅁ': [['M18 14 L18 76', [4, 14]], ['M26 14 L80 14 L80 72', [94, 14]], ['M26 86 L68 86', [10, 92]]],
+  'ㅂ': [['M18 10 L18 76', [4, 10]], ['M80 10 L80 76', [94, 10]], ['M26 46 L62 46', [44, 34]], ['M26 88 L66 88', [10, 96]]],
+  'ㅅ': [['M54 10 L22 78', [68, 8]], ['M44 50 L74 80', [86, 46]]],
+  'ㅇ': [['M50 12 C22 12 12 40 16 58 C22 88 78 88 84 58 C88 38 80 22 68 16', [34, 4]]],
+  'ㅡ': [['M8 50 L78 50', [8, 34]]],
+  'ㅣ': [['M50 6 L50 78', [34, 8]]],
+  'K': [['M24 10 L24 90', [10, 10]], ['M78 10 L38 50', [92, 8]], ['M40 52 L70 80', [70, 56]]],
+  'L': [['M28 10 L28 84 L70 84', [14, 10]]],
+  'M': [['M14 10 L14 80', [0, 10]], ['M20 12 L50 66 L76 18', [36, 2]], ['M86 10 L86 80', [100, 10]]],
+  'N': [['M18 10 L18 80', [4, 10]], ['M24 12 L68 76', [40, 2]], ['M82 10 L82 80', [96, 10]]],
+  'O': [['M52 8 C20 6 8 38 10 54 C12 84 40 94 54 92 C80 90 92 64 90 46 C88 28 82 20 72 14', [36, 0]]],
+  'P': [['M24 10 L24 90', [10, 10]], ['M32 10 C84 6 86 56 40 54', [96, 26]]],
+  'Q': [['M52 8 C20 6 8 38 10 54 C12 84 40 94 54 92 C80 90 92 64 90 46 C88 28 82 20 72 14', [36, 0]], ['M58 66 L80 88', [48, 76]]],
+  'R': [['M24 10 L24 90', [10, 10]], ['M32 10 C84 6 86 56 40 54', [96, 26]], ['M48 58 L74 84', [88, 64]]],
+  'S': [['M76 22 C64 4 24 6 26 30 C28 50 74 46 74 70 C74 94 30 94 22 76', [90, 18]]],
+  'T': [['M8 12 L82 12', [-2, 22]], ['M50 20 L50 80', [64, 40]]],
+  'U': [['M20 8 L20 58 C20 94 80 94 80 58 L80 22', [6, 8]]],
+  'V': [['M10 10 L50 86 L80 20', [-2, 16]]],
+  'W': [['M4 10 L24 86 L50 30 L74 86 L92 22', [-4, 22]]],
+  'X': [['M16 10 L74 80', [2, 6]], ['M84 10 L26 80', [98, 6]]],
+  'Y': [['M14 8 L46 46', [0, 6]], ['M86 8 L50 48 L50 78', [100, 6]]],
+  'Z': [['M14 12 L82 12 L18 86 L76 86', [0, 12]]],
+};
+const SCOL = ['#e0464e', '#2f7fd8', '#2fa36b', '#f08c1f'];
+function order(ch, size = 50) {
+  const body = STROKES[ch].map(([d, [lx, ly]], i) => {
+    const n = d.match(/-?[\d.]+/g).map(Number), x2 = n[n.length - 2], y2 = n[n.length - 1], x1 = n[n.length - 4], y1 = n[n.length - 3];
+    const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, c = SCOL[i];
+    const tx = x2 + ux * 11, ty = y2 + uy * 11, px = -uy * 8, py = ux * 8;
+    return `<path d="${d}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="${tx},${ty} ${x2 + px},${y2 + py} ${x2 - px},${y2 - py}" fill="${c}"/>
+      <circle cx="${lx}" cy="${ly}" r="6.5" fill="#fff" stroke="${c}" stroke-width="2"/>
+      <text x="${lx}" y="${ly + 4}" font-size="11" font-weight="700" text-anchor="middle" fill="${c}" font-family="Noto Sans KR, sans-serif">${i + 1}</text>`;
+  }).join('');
+  const sz = typeof size === 'number' ? `width:${size}mm;height:${size}mm` : `width:${size};height:${size}`;
+  return `<svg viewBox="-10 -10 120 120" style="${sz};flex:none">${body}</svg>`;
+}
+/* 따라쓰기 줄의 첫 칸(본보기)을 획순 그림으로 */
+const orderRow = (ch, cap, n, tr) => letterRow(ch, cap, n, tr).replace(/<div class="cell model"><span>[^<]*<\/span><\/div>/, `<div class="cell model">${order(ch, '92%')}</div>`);
+
 const DAYS = ['월', '수', '금'];
 
 const ABC = {A: ['apple', '🍎'], B: ['ball', '⚽'], C: ['cat', '🐱'], D: ['dog', '🐶'], E: ['egg', '🥚'], F: ['fish', '🐟'], G: ['grape', '🍇'],
@@ -249,9 +296,9 @@ const ABC = {A: ['apple', '🍎'], B: ['ball', '⚽'], C: ['cat', '🐱'], D: ['
   O: ['orange', '🍊'], P: ['pig', '🐷'], Q: ['queen', '👸'], R: ['rabbit', '🐰'], S: ['sun', '🌞'], T: ['tree', '🌳'], U: ['umbrella', '☔'],
   V: ['violin', '🎻'], W: ['whale', '🐋'], X: ['fox', '🦊'], Y: ['yo-yo', '🪀'], Z: ['zebra', '🦓']};
 function abcPage(title, letters, big, cellmm) {
-  return page(title, '큰 글자를 꾸미고, 이름을 말하며 따라 써요',
+  return page(title, '큰 그림의 번호 순서대로 화살표를 손가락으로 따라간 다음, 이름을 말하며 따라 써요',
     `<div class="rows">${letters.map(L => { const [w, e] = ABC[L]; const at = w.indexOf(L.toLowerCase());
-      return `<div class="row"><div class="cells" style="gap:5mm;align-items:center">${outline(L, big)}<span style="font-size:${big * 0.55}mm">${e}</span>
+      return `<div class="row"><div class="cells" style="gap:5mm;align-items:center">${order(L, big)}<span style="font-size:${big * 0.55}mm">${e}</span>
         <span style="font-size:20pt;font-weight:700">${w.slice(0, at)}<b style="color:#e8618c">${w[at]}</b>${w.slice(at + 1)}</span></div>
         <div class="cells">${cell(L, 'model')}${cell(L, 'trace')}${cell(L, 'trace')}${cell(L, 'trace')}${cell('')}${cell('')}</div></div>`; }).join('')}</div>`,
     '알파벳 노래를 부르며 해요', { cell: cellmm, rowgap: '5mm' });
