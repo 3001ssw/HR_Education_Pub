@@ -40,7 +40,7 @@
   .toolbar .tip { color: #667; }
 
   /* ---------- A4 한 장 ---------- */
-  @page { size: A4 portrait; margin: 0; }
+  @page { size: A4; margin: 0; }
   .page {
     width: 210mm; height: 297mm;
     margin: 16px auto; padding: 12mm 13mm 10mm;
@@ -67,12 +67,12 @@
   .note { font-size: 10.5pt; color: #445; margin: 0 0 3mm; line-height: 1.6; }
 
   /* ---------- 약속 판 ---------- */
-  .shelf { border-radius: 4mm; padding: 5mm 5mm 6mm; margin-bottom: 4mm; flex: 1; display: flex; flex-direction: column; }
+  .shelf { border-radius: 4mm; padding: 3mm 5mm 4mm; margin-bottom: 4mm; }
   .shelf.left { background: var(--soft); border: 1.5px solid #f3c2d2; }
   .shelf.used { background: var(--sky); border: 1.5px solid #bcd6ef; }
-  .shelf h2 { margin: 0 0 2.5mm; font-size: 20pt; display: flex; align-items: center; gap: 2mm; }
+  .shelf h2 { margin: 0 0 2.5mm; font-size: 15pt; display: flex; align-items: center; gap: 2mm; }
   .shelf h2 em { font-style: normal; font-size: 10pt; font-weight: 400; color: #556; }
-  .slots { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; }
+  .slots { display: flex; justify-content: space-evenly; }
   .slot {
     width: 52mm; height: 66mm; border-radius: 3mm;
     background: var(--paste); border: 1.5px dashed #b7c2ce;
@@ -175,26 +175,23 @@ function page(title, sub, body, foot, tag = '') {
 const slots = (label) => `<div class="slots">${[1,2].map(n =>
   `<div class="slot"><b>${n}</b>${label}</div>`).join('')}</div>`;
 
-/* ---------- 1. 약속 판 (남은 티켓 / 다 본 티켓 각 1장) ---------- */
-const RULES = `<div class="rules">
-     <div class="rule">${ICON.choose}언제 볼지<br>내가 골라요</div>
-     <div class="rule">${ICON.timer}타이머가 울리면<br>내가 꺼요</div>
-     <div class="rule">${ICON.meal}밥 먹을 때는<br>안 봐요</div>
-     <div class="rule">${ICON.sleep}자기 전에는<br>안 봐요</div>
-   </div>`;
-const boardLeft = page('우리 집 영상 약속 판', '',
+/* ---------- 1. 약속 판 ---------- */
+const board = page('우리 집 영상 약속 판', '',
   `<div class="shelf left">
      <h2>🎫 이번 주 남은 티켓</h2>
      ${slots('티켓 붙이는 곳')}
    </div>
-   ${RULES}`,
-  '', '약속 판 ①');
-const boardUsed = page('우리 집 영상 약속 판', '',
-  `<div class="shelf used">
+   <div class="shelf used">
      <h2>✅ 다 본 티켓</h2>
      ${slots('다 본 티켓')}
+   </div>
+   <div class="rules">
+     <div class="rule">${ICON.choose}언제 볼지<br>내가 골라요</div>
+     <div class="rule">${ICON.timer}타이머가 울리면<br>내가 꺼요</div>
+     <div class="rule">${ICON.meal}밥 먹을 때는<br>안 봐요</div>
+     <div class="rule">${ICON.sleep}자기 전에는<br>안 봐요</div>
    </div>`,
-  '', '약속 판 ②');
+  '', '약속 판');
 
 /* ---------- 2. 티켓 ---------- */
 const colors = ['#e8618c', '#4a8fd6', '#3fae6a'];
@@ -214,8 +211,8 @@ const guide = page('영상 티켓 — 부모님 안내', '보는 횟수는 부�
   `<div class="guide">
     <h2>준비</h2>
     <ol>
-      <li>1·2장(약속 판 ①「남은 티켓」, ②「다 본 티켓」)은 두꺼운 종이에 인쇄하거나 코팅해서 아이 눈높이 벽에 위아래로 나란히 붙입니다.</li>
-      <li>3장(티켓 9장 = 4주 분량 + 여분 1장)을 아이와 함께 오리고 화면에 그림을 그려 꾸밉니다. 판의 칸과 티켓 뒤에 찍찍이를 붙이면 좋습니다.</li>
+      <li>1장(약속 판)은 두꺼운 종이에 인쇄하거나 코팅해서 아이 눈높이 벽에 붙입니다.</li>
+      <li>2장(티켓 9장 = 4주 분량 + 여분 1장)을 아이와 함께 오리고 화면에 그림을 그려 꾸밉니다. 판의 칸과 티켓 뒤에 찍찍이를 붙이면 좋습니다.</li>
       <li>시각 타이머(남은 시간이 색으로 줄어드는 타이머)나 주방 타이머를 준비합니다.</li>
     </ol>
     <h2>이렇게 써요</h2>
@@ -248,7 +245,7 @@ const guide = page('영상 티켓 — 부모님 안내', '보는 횟수는 부�
   </div>`,
   '', '부모님용');
 
-document.getElementById('book').innerHTML = boardLeft + boardUsed + tickets + guide;
+document.getElementById('book').innerHTML = board + tickets + guide;
 </script>
 </body>
 </html>
