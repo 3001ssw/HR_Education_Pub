@@ -297,8 +297,8 @@ const frame = (n, mm = 9) => `<svg viewBox="0 0 102 42" style="width:${mm * 5.5}
   ${Array.from({length: n}, (_, i) => `<circle cx="${11 + (i % 5) * 20}" cy="${11 + Math.floor(i / 5) * 20}" r="7" fill="#e8618c"/>`).join('')}</svg>`;
 const emptyFrame = (mm = 9) => frame(0, mm);
 const numRow = (n, cap) => letterRow(String(n), cap);
-pages.push(page('숫자 6 · 7', '5에 하나 더하면 6, 둘 더하면 7! 10칸 틀로 봐요', `
-  <div class="twin" style="margin-bottom:3mm"><div style="text-align:center">${frame(6, 10)}<div class="note">5 + 1 = 6</div></div><div style="text-align:center">${frame(7, 10)}<div class="note">5 + 2 = 7</div></div></div>
+pages.push(page('숫자 6 · 7', '큰 숫자의 번호 순서대로 화살표를 손가락으로 따라간 다음 써요. 5에 하나 더하면 6, 둘 더하면 7!', `
+  <div class="twin" style="margin-bottom:2mm">${[[6, '5 + 1 = 6'], [7, '5 + 2 = 7']].map(([n, t]) => `<div style="display:flex;align-items:center;justify-content:center;gap:3mm">${order(String(n), 56)}<div style="text-align:center">${frame(n, 6.5)}<div class="note">${t}</div></div></div>`).join('')}</div>
   <div class="rows" style="--cell:27mm">${orderRow('6', '여섯')}${orderRow('7', '일곱')}</div>
   <div class="sect">🎨 10칸 틀에 숫자만큼 ● 칠해요 (위 칸부터 왼쪽→오른쪽)</div>
   <div class="cells" style="justify-content:space-around">${[6, 7, 5].map(n => `<div style="text-align:center">${emptyFrame(9)}<div style="font-size:18pt;font-weight:700">${n}</div></div>`).join('')}</div>`,
@@ -309,8 +309,8 @@ pages.push(page('숫자 6 · 7', '5에 하나 더하면 6, 둘 더하면 7! 10�
   pages.push(page('10칸 틀 보고 쓰기', '위 칸이 꽉 차면 5! 아래 칸에 몇 개 더 있나 보고 숫자를 써요',
     `<div class="rows">${rows.join('')}</div>`, '하나씩 세기보다 "5하고 3이니까 8!"처럼 말해 봐요', { cell: '26mm', rowgap: '10mm' }));
 }
-pages.push(page('숫자 8 · 9 · 10', '10칸 틀이 꽉 차면 10!', `
-  <div class="cells" style="justify-content:space-around;margin-bottom:3mm">${[8, 9, 10].map(n => `<div style="text-align:center">${frame(n, 8)}<div class="note">${n}</div></div>`).join('')}</div>
+pages.push(page('숫자 8 · 9 · 10', '큰 숫자의 번호 순서대로 화살표를 손가락으로 따라간 다음 써요. 10칸 틀이 꽉 차면 10!', `
+  <div class="cells" style="justify-content:space-around;margin-bottom:2mm">${[8, 9, 10].map(n => `<div style="text-align:center">${order(String(n), 50)}${frame(n, 5.5)}</div>`).join('')}</div>
   <div class="rows" style="--cell:26mm;--rowgap:3mm">${orderRow('8', '여덟')}${orderRow('9', '아홉')}${orderRow('10', '열')}</div>`,
   undefined, { cell: '26mm' }).replace(/<span>10<\/span>/g, '<span style="font-size:0.78em;letter-spacing:-0.06em">10</span>'));
 pages.push(page('10칸 틀 채우기 게임', '주사위를 굴려 나온 만큼 칸에 색칠! 10칸을 먼저 꽉 채우면 이겨요', `
